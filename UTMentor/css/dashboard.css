@@ -33,6 +33,7 @@
 
 .dashboard .side-link.is-active { color: var(--accent-text); background: var(--surface-accent); }
 .dashboard .side-footer .link { color: var(--danger); }
+.dashboard .side-footer .link::after { content: none; }
 
 .dashboard .topbar {
   min-height: 84px;
