@@ -588,13 +588,32 @@ export async function createDisponibilidad(data) {
     es_disponible
   } = data;
 
-  const [result] = await mysqlPool.query(
-    `INSERT INTO disponibilidades 
-    (fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible || 1]
-  );
-  return result.insertId;
+  const conn = await mysqlPool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query("SELECT id_asesor FROM perfiles_asesores WHERE id_asesor = ? FOR UPDATE", [fk_asesor]);
+    const [overlaps] = await conn.query(
+      "SELECT 1 FROM disponibilidades WHERE fk_asesor = ? AND fecha_inicio < ? AND fecha_fin > ? LIMIT 1",
+      [fk_asesor, fecha_fin, fecha_inicio]
+    );
+    if (overlaps.length) {
+      await conn.rollback();
+      return null;
+    }
+    const [result] = await conn.query(
+      `INSERT INTO disponibilidades
+      (fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible || 1]
+    );
+    await conn.commit();
+    return result.insertId;
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
 }
 
 export async function getDisponibilidades(id_asesor, filtros = {}) {

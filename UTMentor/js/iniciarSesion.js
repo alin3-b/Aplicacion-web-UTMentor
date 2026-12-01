@@ -356,14 +356,10 @@ window.addEventListener("pageshow", (event) => {
     const { ok, data } = await apiPost("/api/email/recuperar-password", { email });
 
     if (ok && data.success) {
-      forgotMsg.textContent = "Se ha enviado un enlace de recuperación a tu correo electrónico.";
+      forgotMsg.textContent = data.message;
       forgotMsg.style.color = "#16a34a"; forgotEmail.value = "";
     } else {
-      if (data.suggestRegistration) {
-        forgotEmailError.innerHTML = `No existe una cuenta con este correo electrónico. <a href="registro.html" style="color: var(--brand); text-decoration: underline;">Regístrate aquí</a>.`;
-      } else {
-        forgotEmailError.textContent = data.message || "Error al enviar el correo. Inténtalo de nuevo.";
-      }
+      forgotEmailError.textContent = data.message || "Error al enviar el correo. Inténtalo de nuevo.";
     }
 
     forgotSubmit.disabled = false; forgotSubmit.textContent = "Recuperar contraseña";

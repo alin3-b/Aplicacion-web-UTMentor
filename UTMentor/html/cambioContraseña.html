@@ -2,6 +2,7 @@
 <html lang="es" class="no-js">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Restablecer contraseña · UTMentor</title>
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
@@ -37,7 +38,9 @@
       <p class="login-sub">Crea una nueva contraseña para tu cuenta.</p>
 
       <!-- Alerta de token -->
-      <div id="tokenAlert" class="auth-error" role="alert" aria-live="assertive"></div>
+      <div id="tokenAlert" class="alert err" role="alert" hidden>
+        El enlace es inválido. <a class="link" href="iniciarSesion.html">Vuelve a la pantalla de acceso para solicitar otro.</a>
+      </div>
 
       <form id="resetForm" class="login-form" novalidate>
         <!-- Nueva contraseña -->
@@ -88,6 +91,6 @@
     </div>
   </footer>
 
-  <script src="../js/cambioContraseña.js"></script>
+  <script src="../js/cambioContraseña.js?v=2"></script>
 </body>
 </html>

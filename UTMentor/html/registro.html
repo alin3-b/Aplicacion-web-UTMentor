@@ -8,7 +8,7 @@
   <!-- Favicon -->
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../css/registro.css">
-  <link rel="stylesheet" href="../css/design-system.css?v=4">
+  <link rel="stylesheet" href="../css/design-system.css?v=5">
   <script type="module" src="../js/public-navigation.js"></script>
 </head>
 
@@ -28,8 +28,7 @@
         <div class="links">
           <a class="link" href="explorar.html">Explorar</a>
           <a class="link" href="principal.html#faq">Preguntas frecuentes</a>
-          <a class="link" href="iniciarSesion.html">Iniciar sesión</a>
-          <a class="link cta" href="registro.html" aria-current="page">Registrarme</a>
+          <a class="link cta" href="iniciarSesion.html">Iniciar sesión</a>
         </div>
       </div>
     </nav>
@@ -46,7 +45,7 @@
       <div class="card" style="box-shadow:none; background:transparent; padding:0;">
         <div class="card-body">
 
-          <form id="formRegistro">
+          <form id="formRegistro" novalidate>
 
             <!-- 1️⃣ Rol -->
             <div class="mb-3">
@@ -121,15 +120,15 @@
               <div id="errorConfirm" class="error-msg"></div>
             </div>
           
-            <!-- 7️⃣ Términos y condiciones -->
-            <div class="mb-3">
+            <div class="registration-policy">
+              <p id="policyHelp">Lee los <a class="register-link" href="politicasYPrivacidad.html" target="_blank" rel="noopener">términos y condiciones</a> y marca la casilla para poder crear tu cuenta.</p>
               <label>
-                <input type="checkbox" id="policy"> <!-- CAMBIO: sin required -->
-                Acepto los <a href="politicasYPrivacidad.html" target="_blank" class="register-link">términos y condiciones</a>
+                <input type="checkbox" id="policy" aria-describedby="policyHelp policyError" required>
+                Acepto los términos y condiciones.
               </label>
-              <div id="policyError" class="error-msg"></div>
+              <div id="policyError" class="error-msg" role="alert"></div>
             </div>
-          
+
             <!-- Botones -->
             <div class="btn-row" style="margin-top: 20px;">
               <a href="principal.html" class="btn btn-secondary">Cancelar</a>

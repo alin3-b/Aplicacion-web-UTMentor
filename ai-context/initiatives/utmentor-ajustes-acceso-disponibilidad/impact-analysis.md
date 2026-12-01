@@ -1,0 +1,8 @@
+# Impacto
+
+- En acceso y registro se reutiliza la navegación pública con una acción primaria para ir al otro formulario. El consentimiento conserva el enlace a los términos y requiere una casilla marcada.
+- Ambos roles comparten el estilo de indicadores, fotos y navegación. Se conservan los datos específicos de cada rol. El perfil público mantiene favoritos, calendario y enlaces de privacidad al entrar con sesión o como visitante.
+- Disponibilidad conserva la modalidad, capacidad, costo, temas y acciones sobre espacios existentes. Se permite elegir cualquier fecha futura y se valida en el servidor. Los empalmes devuelven HTTP 409, incluso si la publicación ocurre en paralelo. Limpiar el formulario y dar de baja un espacio son acciones independientes. Publicar y cancelar requieren la sesión del asesor titular.
+- Cuando Gemini no está disponible, el perfil presenta una descripción breve con los datos del asesor. La generación real depende de una clave rotada configurada en el entorno del backend.
+- Los enlaces nuevos conservan el origen local permitido desde el que se solicitan. En despliegue se configura `FRONTEND_URL`. El token es válido por 30 minutos, se almacena como hash y se consume en la misma transacción que cambia la contraseña. Se reutiliza `tokens_recuperacion`. Los enlaces anteriores deben solicitarse de nuevo.
+- El backend requiere `SMTP_HOST`, `SMTP_USER` y `SMTP_PASSWORD` para un servidor autenticado. `SMTP_FROM` se puede indicar por separado y `SMTP_PORT` usa 465 de forma predeterminada. Con un servidor local de pruebas sin autenticación, se configura `SMTP_FROM` y se omiten las dos credenciales. La contraseña de aplicación anterior debe rotarse.

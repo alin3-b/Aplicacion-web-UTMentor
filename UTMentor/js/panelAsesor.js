@@ -314,16 +314,12 @@ function weekLabel(monday) {
   const end = fmtShort(addDays(monday, 6));
   return `${start} – ${end}`;
 }
-function addDayTime(base, dayIndex, start, end) {
-  // dayIndex: 0..6 desde lunes
-  const startParts = start.split(":").map(Number);
-  const endParts = end.split(":").map(Number);
-  const s = addDays(base, dayIndex);
-  s.setHours(startParts[0], startParts[1] || 0, 0, 0);
-  const e = addDays(base, dayIndex);
-  e.setHours(endParts[0], endParts[1] || 0, 0, 0);
-  return { start: s, end: e };
+function modeLabel(mode) {
+  if (mode === "virtual") return "Virtual";
+  if (mode === "presencial") return "Presencial";
+  return "Cualquiera (elige quien reserva)";
 }
+
 
 /* ========== INICIO ========= */
 window.addEventListener("DOMContentLoaded", async () => {
@@ -577,7 +573,7 @@ function renderSessions() {
     }
     
     li.querySelector('[data-slot="mode"]').textContent =
-      s.mode === "virtual" ? "Virtual" : "Presencial";
+      modeLabel(s.mode);
     li.querySelector('[data-slot="area"]').textContent = s.area;
     li.querySelector('[data-slot="type"]').textContent =
       s.type === "grupal" ? "Grupal" : "Individual";
@@ -604,37 +600,8 @@ function renderSessions() {
       }
     });
 
-    li.querySelector('[data-action="cancel"]').addEventListener(
-      "click",
-      async () => {
-        const ok = await confirmDialog(
-          "¿Cancelar esta sesión? El alumno será notificado."
-        );
-        if (!ok) return;
-
-        try {
-          const response = await authFetch(
-            `${API_BASE_URL}/usuarios/asesores/${CURRENT_ASESOR_ID}/disponibilidades/${s.id}`,
-            {
-              method: "DELETE",
-            }
-          );
-
-          if (response.ok) {
-            // Actualizar estado local y UI
-            state.sessions = state.sessions.filter((x) => x.id !== s.id);
-            renderSessions();
-            toast("Sesión cancelada correctamente", "success");
-          } else {
-            const res = await response.json();
-            toast(res.error || "Error al cancelar la sesión", "danger");
-          }
-        } catch (error) {
-          console.error("Error al cancelar sesión:", error);
-          toast("Error de conexión", "danger");
-        }
-      }
-    );
+    const cancel = li.querySelector('[data-action="cancel"]');
+    cancel.addEventListener("click", () => cancelAvailability(s.id, cancel));
 
     ul.appendChild(li);
   });
@@ -649,275 +616,135 @@ function formatRange(s, e) {
 }
 
 /* ========== PUBLICAR DISPONIBILIDAD ========= */
-function preparePublishForm() {
-  // Cargar temas del asesor
-  const topicSel = $("#topicSel");
-  topicSel.innerHTML = "";
-  state.topics.forEach((t) => {
-    const opt = document.createElement("option");
-    opt.value = t.topic;
-    opt.textContent = t.topic;
-    topicSel.appendChild(opt);
-  });
+function availabilityUrl(id) {
+  const collection = API_BASE_URL + "/usuarios/asesores/" + CURRENT_ASESOR_ID + "/disponibilidades";
+  return id == null ? collection : collection + "/" + id;
+}
 
-  // Agregar "Tema Libre" manualmente
-  const optLibre = document.createElement("option");
-  optLibre.value = "Tema Libre";
-  optLibre.textContent = "Tema Libre";
-  topicSel.appendChild(optLibre);
+async function cancelAvailability(id, button) {
+  button.disabled = true;
+  try {
+    const ok = await confirmDialog("¿Cancelar esta disponibilidad? Si tenía reservas, también se cancelarán.");
+    if (!ok) return;
 
-  // Lógica para actualizar el área automáticamente
-  const areaDisplay = $("#areaDisplay");
-  const updateArea = () => {
-    const val = topicSel.value;
-    if (val === "Tema Libre") {
-      areaDisplay.value = "Cualquier área";
-    } else {
-      const found = state.topics.find((t) => t.topic === val);
-      areaDisplay.value = found ? found.area : "";
-    }
-  };
-  topicSel.addEventListener("change", updateArea);
-  updateArea(); // Inicializar
-
-  // Lógica para mostrar/ocultar mensaje de modalidad
-  const modeSel = $("#modeSel");
-  const modeHint = $("#modeHint");
-  
-  const updateModeHint = () => {
-    modeHint.hidden = modeSel.value !== "any";
-  };
-  modeSel.addEventListener("change", updateModeHint);
-  updateModeHint(); // Inicializar
-
-  // Lógica para mostrar/ocultar capacidad según tipo de sesión
-  const typeSel = $("#typeSel");
-  const capacityField = $("#capacityField");
-  const capacitySel = $("#capacitySel");
-
-  const updateCapacityVisibility = () => {
-    if (typeSel.value === "grupal") {
-      capacitySel.disabled = false;
-      // Si estaba en 1, cambiar a 2 por defecto para grupal
-      if (capacitySel.value === "1") capacitySel.value = "2";
-      
-      // Ocultar la opción de 1 persona en el dropdown visualmente si es posible, 
-      // o simplemente dejarla. Para mejor UX, podríamos deshabilitar la opción 1.
-      const opt1 = capacitySel.querySelector('option[value="1"]');
-      if (opt1) opt1.hidden = true;
-    } else {
-      capacitySel.value = "1";
-      capacitySel.disabled = true;
-      
-      const opt1 = capacitySel.querySelector('option[value="1"]');
-      if (opt1) opt1.hidden = false;
-    }
-  };
-  typeSel.addEventListener("change", updateCapacityVisibility);
-  updateCapacityVisibility(); // Inicializar
-
-  // Días de la semana actual
-  const daySel = $("#daySel");
-  daySel.innerHTML = "";
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(currentMonday, i);
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent = d.toLocaleDateString("es-MX", {
-      weekday: "long",
-      day: "2-digit",
-      month: "short",
-    });
-    daySel.appendChild(opt);
-  }
-
-  // Reset de resultado
-  $("#publishResult").hidden = true;
-
-  // Submit
-  $("#publishForm").onsubmit = async (e) => {
-    e.preventDefault();
-    const topic = $("#topicCustom").hidden
-      ? $("#topicSel").value
-      : $("#topicCustom").value.trim();
-    
-    console.log("🔍 DEBUG Publicar Disponibilidad:");
-    console.log("  - topic seleccionado:", topic);
-    console.log("  - state.topics:", state.topics);
-    const dayIdx = Number($("#daySel").value);
-    const start = $("#startTime").value;
-    const end = $("#endTime").value;
-    const mode = $("#modeSel").value;
-    const type = $("#typeSel").value;
-    const price = Number($("#price").value || 0);
-    // Si está deshabilitado, tomamos el valor 1, si no, el valor seleccionado
-    const capacity = $("#capacitySel").disabled ? 1 : Number($("#capacitySel").value);
-    
-    // Validaciones mínimas
-    if (!topic) {
-      return toast("Indica un tema válido", "danger");
-    }
-    if (!start || !end || end <= start) {
-      return toast("Verifica horario (fin debe ser mayor a inicio)", "danger");
-    }
-    if (price < 0) {
-      return toast("El precio no puede ser negativo", "danger");
-    }
-
-    // Preparar datos para la API
-    const fechaInicio = addDayTime(currentMonday, dayIdx, start, end).start;
-    const fechaFin = addDayTime(currentMonday, dayIdx, start, end).end;
-
-    // Validar que la sesión no sea en el pasado
-    const ahora = new Date();
-    if (fechaInicio <= ahora) {
-      const fechaLegible = fechaInicio.toLocaleDateString('es-MX', { 
-        weekday: 'long', 
-        day: 'numeric', 
-        month: 'long', 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      });
-      const horaActual = ahora.toLocaleTimeString('es-MX', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      });
-      return toast(`No puedes publicar sesiones en el pasado. La sesión que intentas programar (${fechaLegible}) ya pasó. Hora actual: ${horaActual}`, "warning");
-    }
-
-    // Validar solapamiento con sesiones existentes
-    const tieneSolapamiento = state.sessions.some(sesion => {
-      const sesionInicio = sesion.date.start;
-      const sesionFin = sesion.date.end;
-      
-      // Verificar solapamiento de intervalos: (StartA < EndB) && (EndA > StartB)
-      return (fechaInicio < sesionFin && fechaFin > sesionInicio);
-    });
-
-    if (tieneSolapamiento) {
-      return toast("Ya tienes una sesión programada que se empalma con este horario. Por favor, ajusta la hora para evitar conflictos.", "warning");
-    }
-
-    // Determinar fk_tema con logging
-    let fk_tema = null;
-    if (topic === "Tema Libre") {
-      console.log("  - Tema Libre detectado, fk_tema = null");
-      fk_tema = null;
-    } else {
-      const foundTopic = state.topics.find((t) => t.topic === topic);
-      console.log("  - Búsqueda de tema:", foundTopic);
-      fk_tema = foundTopic?.id_tema || null;
-      console.log("  - fk_tema final:", fk_tema);
-    }
-
-    const disponibilidadData = {
-      fecha_inicio: fechaInicio.toISOString().slice(0, 19),
-      fecha_fin: fechaFin.toISOString().slice(0, 19),
-      modalidad: (mode === "any") ? null : mode,
-      tipo_sesion: type,
-      fk_tema: fk_tema,
-      precio: price,
-      capacidad: capacity,
-    };
-    console.log("  - disponibilidadData completo:", disponibilidadData);
-    try {
-      // Mostrar indicador de carga
-      const submitBtn = document.querySelector(
-        '#publishForm button[type="submit"]'
-      );
-      toggleLoading("publishResult", true);
-      if (submitBtn) {
-        toggleLoading(submitBtn.id || "submitBtn", true, "Publicando...");
-        submitBtn.disabled = true;
-      }
-
-      // Llamar a la API para crear la disponibilidad
-      const response = await authFetch(
-        `${API_BASE_URL}/usuarios/asesores/${CURRENT_ASESOR_ID}/disponibilidades`,
-        {
-          method: "POST",
-          body: JSON.stringify(disponibilidadData),
-        }
-      );
-
+    const response = await authFetch(availabilityUrl(id), { method: "DELETE" });
+    if (!response.ok) {
       const result = await response.json();
-      if (response.ok) {
-        // Recargar sesiones desde la API para tener datos actualizados
-        await cargarSesionesDesdeAPI();
+      return toast(result.error || "No se pudo cancelar la disponibilidad", "danger");
+    }
 
-        // Calcular el nombre del área para mostrar (si la API no lo devuelve)
-        let displayArea = result.data.nombre_area;
-        if (!displayArea) {
-          if (topic === "Tema Libre") {
-            displayArea = "Cualquier área";
-          } else {
-            const found = state.topics.find(t => t.topic === topic);
-            displayArea = found ? found.area : "Cualquier área";
-          }
-        }
+    state.sessions = state.sessions.filter((session) => String(session.id) !== String(id));
+    if ($("#cancelPublished").dataset.id === String(id)) $("#publishResult").hidden = true;
+    renderSessions();
+    toast("Disponibilidad cancelada", "success");
+  } catch (error) {
+    console.error("Error al cancelar disponibilidad:", error);
+    toast("Error de conexión al cancelar", "danger");
+  } finally {
+    button.disabled = false;
+  }
+}
 
-        // Mostrar resumen con datos reales de la API
-        const box = $("#publishResult");
-        box.hidden = false;
-        box.innerHTML = `
-          <p><strong>Sesión publicada exitosamente</strong></p>
-          <ul>
-            <li><strong>Tema:</strong> ${result.data.nombre_tema || topic}</li>
-            <li><strong>Área:</strong> ${displayArea}</li>
-            <li><strong>Fecha:</strong> ${formatRange(
-              fechaInicio,
-              fechaFin
-            )}</li>
-            <li><strong>Modalidad:</strong> ${
-              mode === "virtual" ? "Virtual" : (mode === "presencial" ? "Presencial" : "Cualquiera")
-            }</li>
-            <li><strong>Tipo:</strong> ${
-              type === "individual" ? "Individual" : "Grupal"
-            }</li>
-            <li><strong>Capacidad:</strong> ${
-              result.data.capacidad
-            } persona(s)</li>
-            <li><strong>Precio:</strong> $${price} MXN</li>
-          </ul>
-          <p class="muted">La sesión está ahora disponible para que los asesorados se inscriban.</p>
-        `;
+function preparePublishForm() {
+  const form = $("#publishForm");
+  const topic = $("#topicSel");
+  const date = $("#publishDate");
+  const mode = $("#modeSel");
+  const type = $("#typeSel");
+  const capacity = $("#capacitySel");
+  const area = $("#areaDisplay");
+  const result = $("#publishResult");
+  const cancelPublished = $("#cancelPublished");
+  const today = new Date();
+  date.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-        // Limpiar formulario
-        $("#publishForm").reset();
-        $("#topicCustom").hidden = true;
+  const previousTopic = topic.value;
+  topic.replaceChildren(new Option("Tema libre", ""), ...state.topics.map((item) =>
+    new Option(item.topic, String(item.id_tema))
+  ), new Option("Agregar un tema en mi perfil…", "new"));
+  if ([...topic.options].some((option) => option.value === previousTopic)) topic.value = previousTopic;
 
-        toast("Disponibilidad publicada", "success");
-        renderSessions();
-      } else {
-        toast(result.message || "Error al publicar disponibilidad", "danger");
+  const selectedTopic = () => state.topics.find((item) => String(item.id_tema) === topic.value);
+  const updateFields = () => {
+    area.value = selectedTopic()?.area || "Cualquier área";
+    $("#modeHint").hidden = mode.value !== "any";
+    const group = type.value === "grupal";
+    capacity.disabled = !group;
+    capacity.options[0].hidden = group;
+    if (!group) capacity.value = "1";
+    else if (capacity.value === "1") capacity.value = "2";
+  };
+  updateFields();
+  topic.onchange = () => {
+    if (topic.value === "new") {
+      topic.value = "";
+      $('.side-link[data-view="perfil"]').click();
+      $("#addTopic").click();
+    }
+    updateFields();
+  };
+  mode.onchange = updateFields;
+  type.onchange = updateFields;
+  form.onreset = () => queueMicrotask(updateFields);
+  cancelPublished.onclick = () => cancelAvailability(cancelPublished.dataset.id, cancelPublished);
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const start = new Date(date.value + "T" + $("#startTime").value);
+    const end = new Date(date.value + "T" + $("#endTime").value);
+    if (!(start > new Date())) return toast("Elige una fecha y hora de inicio futuras.", "warning");
+    if (!(end > start)) return toast("La hora de fin debe ser posterior a la de inicio.", "danger");
+
+    const submit = event.submitter || form.querySelector('[type="submit"]');
+    if (submit.disabled) return;
+    const item = selectedTopic();
+    const details = {
+      fecha_inicio: start.toISOString().slice(0, 19),
+      fecha_fin: end.toISOString().slice(0, 19),
+      modalidad: mode.value === "any" ? null : mode.value,
+      tipo_sesion: type.value,
+      fk_tema: item?.id_tema ?? null,
+      precio: Number($("#price").value),
+      capacidad: Number(capacity.value),
+    };
+
+    submit.disabled = true;
+    try {
+      const response = await authFetch(availabilityUrl(), {
+        method: "POST",
+        body: JSON.stringify(details),
+      });
+      const published = await response.json();
+      if (!response.ok) {
+        return toast(published.error || published.message || "No se pudo publicar la disponibilidad.", "danger");
       }
+
+      const summary = {
+        topic: item?.topic || "Tema libre",
+        area: item?.area || "Cualquier área",
+        range: formatRange(start, end) + " de " + start.getFullYear(),
+        mode: modeLabel(details.modalidad),
+        type: details.tipo_sesion === "grupal" ? "Grupal · " + published.data.capacidad + " personas" : "Individual · 1 persona",
+        price: new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(details.precio),
+      };
+      for (const [field, value] of Object.entries(summary)) {
+        result.querySelector('[data-published="' + field + '"]').textContent = value;
+      }
+      cancelPublished.dataset.id = published.data.id_disponibilidad;
+      result.hidden = false;
+      form.reset();
+      toast("Disponibilidad publicada", "success");
+      await cargarSesionesDesdeAPI();
+      renderSessions();
     } catch (error) {
       console.error("Error al publicar disponibilidad:", error);
-      toast("Error de conexión. Intenta de nuevo.", "danger");
+      toast("Error de conexión al publicar.", "danger");
     } finally {
-      // Ocultar indicadores de carga
-      const submitBtn = document.querySelector(
-        '#publishForm button[type="submit"]'
-      );
-      toggleLoading("publishResult", false);
-      if (submitBtn) {
-        toggleLoading(submitBtn.id || "submitBtn", false);
-        submitBtn.disabled = false;
-      }
+      submit.disabled = false;
     }
   };
-
-  $("#cancelPublish").onclick = () => {
-    $("#publishForm").reset();
-    $("#topicCustom").hidden = true;
-    $("#publishResult").hidden = true;
-  };
-}
-function guessArea(topic) {
-  const hit = state.topics.find(
-    (t) => t.topic.toLowerCase() === topic.toLowerCase()
-  );
-  return hit ? hit.area : "Otra";
 }
 
 /* ========== TEMAS ========= */
@@ -1126,8 +953,8 @@ async function loadProfile() {
       for (const r of rows) {
         const topic = r.querySelector(".topic-input").value.trim();
         const area = r.querySelector(".topic-area").value;
-        if (!topic) {
-          return toast("Hay un tema vacío.", "danger");
+        if (!topic || !area) {
+          return toast("Escribe el nombre y elige el área de cada tema.", "danger");
         }
         list.push({ topic, area });
       }
@@ -1157,13 +984,13 @@ async function loadProfile() {
           state.profile.career = careerName;
           state.profile.fk_carrera = careerId;
           state.profile.semester = semester;
-          state.topics = list;
 
           // Actualizar UI del header
           $("#chipName").textContent = name;
           $("#chipCareer").textContent = `${careerName} · ${semester}º`;
           
           // Refrescar dropdown de publicación
+          await cargarPerfilCompletoDesdeAPI();
           preparePublishForm();
           
           toast("Cambios guardados exitosamente", "success");

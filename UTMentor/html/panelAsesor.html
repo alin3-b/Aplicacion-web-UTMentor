@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../css/panelAsesor.css">
   <link rel="stylesheet" href="../css/panelAsesorado.css">
     <link rel="stylesheet" href="../css/design-system.css">
-  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/dashboard.css?v=5">
 </head>
   <body class="dashboard dashboard-advisor">
     <!-- Barra lateral -->
@@ -63,9 +63,9 @@
       <section class="view is-visible" id="view-sesiones" data-description="Gestiona tus próximas asesorías y revisa tu historial."
         aria-labelledby="h-sesiones">
         <dl class="dashboard-stats" aria-label="Resumen de sesiones">
-          <div class="card"><dt>Próximas esta semana</dt><dd data-stat="upcoming">—</dd></div>
-          <div class="card"><dt>Sesiones realizadas</dt><dd data-stat="completed">—</dd></div>
-          <div class="card"><dt>Calificación promedio</dt><dd data-stat="average">—</dd></div>
+          <div><dt>Próximas esta semana</dt><dd data-stat="upcoming">—</dd></div>
+          <div><dt>Sesiones realizadas</dt><dd data-stat="completed">—</dd></div>
+          <div><dt>Calificación promedio</dt><dd data-stat="average">—</dd></div>
         </dl>
         <div class="section-header">
           <h2 id="h-sesiones" class="visually-hidden">Mis sesiones</h2>
@@ -115,8 +115,7 @@
       <!-- Vista: Publicar disponibilidad -->
       <section class="view" id="view-publicar" data-description="Define tema, modalidad, fecha y horario." aria-labelledby="h-publicar">
         <h2 id="h-publicar" class="visually-hidden">Publicar disponibilidad</h2>
-        <p class="muted">Publica sesiones dentro de la semana seleccionada. Los
-          campos marcados son obligatorios.</p>
+        <p class="muted">Elige cualquier fecha futura y un horario que tengas disponible.</p>
 
         <form id="publishForm" class="form card" novalidate>
           <h2 class="form-heading">Nueva disponibilidad</h2>
@@ -124,25 +123,25 @@
             <!-- 1. Modalidad -->
             <label class="field">
               <span class="label">Modalidad</span>
-              <select id="modeSel" required>
+              <select id="modeSel" aria-describedby="modeHint" required>
                 <option value="virtual">Virtual</option>
                 <option value="presencial">Presencial</option>
                 <option value="any">Cualquiera</option>
               </select>
-              <small class="hint" id="modeHint" hidden>Si seleccionas “Cualquiera”, el asesorado podrá elegir la modalidad al agendar.</small>
+              <small class="hint" id="modeHint" hidden>Con «Cualquiera», quien reserve este horario podrá elegir entre una sesión virtual o presencial.</small>
             </label>
 
             <!-- 2. Día -->
             <label class="field">
-              <span class="label">Día</span>
-              <select id="daySel" required></select>
+              <span class="label">Fecha</span>
+              <input id="publishDate" type="date" required>
             </label>
 
             <!-- 3. Horario -->
             <label class="field">
               <span class="label">Inicio</span>
               <div class="with-icon">
-                <input id="startTime" type="time" min="06:00" max="22:00" step="1800" required>
+                <input id="startTime" type="time" required>
               </div>
               <small class="hint">Ej.: 10:00 a. m.</small>
             </label>
@@ -150,7 +149,7 @@
             <label class="field">
               <span class="label">Fin</span>
               <div class="with-icon">
-                <input id="endTime" type="time" min="06:00" max="22:00" step="1800" required>
+                <input id="endTime" type="time" required>
               </div>
               <small class="hint">Ej.: 12:00 p. m.</small>
             </label>
@@ -161,8 +160,6 @@
               <div class="with-inline">
                 <select id="topicSel" required></select>
               </div>
-              <input id="topicCustom" class="mt" type="text"
-                placeholder="Escribe el tema" hidden>
               <small class="hint">Si seleccionas “tema libre”, los asesorados
                 podrán elegir para esta sesión cualquiera de tus temas.</small>
             </label>
@@ -196,15 +193,15 @@
 
             <!-- 6. Área (Auto-filled) -->
             <label class="field">
-              <span class="label">Área</span>
-              <input id="areaDisplay" type="text" disabled placeholder="Selecciona un tema">
+              <span class="label">Área del tema</span>
+              <input id="areaDisplay" type="text" readonly aria-describedby="areaHelp">
+              <small id="areaHelp" class="hint">Se asigna según el tema. Para cambiarla, ve a Perfil y temas.</small>
             </label>
 
             <!-- 7. Costo -->
             <label class="field">
               <span class="label">Costo</span>
-              <input id="price" type="number" min="0" step="10" placeholder="0"
-                required>
+              <input id="price" type="number" min="0" step="0.01" placeholder="0">
               <small class="hint">MXN por sesión</small>
             </label>
 
@@ -212,16 +209,27 @@
 
           <div class="form-actions">
             <button class="btn ghost" type="reset"
-              id="cancelPublish">Cancelar</button>
+              id="cancelPublish">Limpiar formulario</button>
             <button class="btn" type="submit">Publicar disponibilidad</button>
           </div>
 
-          <div class="publish-result" id="publishResult" hidden></div>
         </form>
         <aside class="publish-summary" aria-labelledby="publishSummaryTitle">
           <h2 id="publishSummaryTitle">Resumen semanal</h2>
           <p id="publishSummaryWeek"></p>
           <strong id="publishSummaryCount"></strong>
+          <section id="publishResult" class="publish-result" hidden aria-labelledby="publishResultTitle">
+            <h3 id="publishResultTitle">Última disponibilidad publicada</h3>
+            <dl class="dl">
+              <div><dt>Tema</dt><dd data-published="topic"></dd></div>
+              <div><dt>Área</dt><dd data-published="area"></dd></div>
+              <div><dt>Fecha y hora</dt><dd data-published="range"></dd></div>
+              <div><dt>Modalidad</dt><dd data-published="mode"></dd></div>
+              <div><dt>Tipo y cupo</dt><dd data-published="type"></dd></div>
+              <div><dt>Costo</dt><dd data-published="price"></dd></div>
+            </dl>
+            <button id="cancelPublished" class="btn danger ghost" type="button">Cancelar disponibilidad publicada</button>
+          </section>
         </aside>
       </section>
 
@@ -305,8 +313,7 @@
             <!-- Sección de Mis Temas -->
             <div class="topics-section mt">
               <h3 class="h">Mis temas</h3>
-              <p class="muted">Gestiona los temas que puedes enseñar. Estos
-                aparecerán en las opciones de publicación de sesiones.</p>
+              <p class="muted">Escribe cada tema y selecciona su área de conocimiento en el menú junto al nombre. Al guardar, podrás elegirlo al publicar.</p>
 
               <form id="topicsForm" class="form">
                 <div id="topicsList" class="topics"></div>
@@ -328,8 +335,9 @@
         <template id="topicRowTpl">
           <div class="topic-row">
             <input type="text" class="topic-input"
-              placeholder="Tema (p. ej. Límites)" required>
-            <select class="topic-area">
+              aria-label="Nombre del tema" placeholder="Tema (p. ej. Límites)" required>
+            <select class="topic-area" aria-label="Área de conocimiento" required>
+              <option value="" selected disabled>Elige un área</option>
               <option value="Biología y Biotecnología">Biología y Biotecnología</option>
               <option value="Ciencias Sociales">Ciencias Sociales</option>
               <option value="Diseño y Artes Gráficas">Diseño y Artes Gráficas</option>
@@ -364,6 +372,6 @@
       </form>
     </dialog>
 
-    <script type="module" src="../js/panelAsesor.js?v=2"></script>
+    <script type="module" src="../js/panelAsesor.js?v=6"></script>
   </body>
 </html>
