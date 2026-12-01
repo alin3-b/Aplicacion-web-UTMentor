@@ -7,7 +7,7 @@
   <title>Registro de Usuario · UTMentor</title>
   <!-- Favicon -->
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="../css/registro.css">
+  <link rel="stylesheet" href="../css/registro.css?v=2">
   <link rel="stylesheet" href="../css/design-system.css?v=5">
   <script type="module" src="../js/public-navigation.js"></script>
 </head>
@@ -121,7 +121,7 @@
             </div>
           
             <div class="registration-policy">
-              <p id="policyHelp">Lee los <a class="register-link" href="politicasYPrivacidad.html" target="_blank" rel="noopener">términos y condiciones</a> y marca la casilla para poder crear tu cuenta.</p>
+              <p id="policyHelp">Lee los <a class="register-link" href="politicasYPrivacidad.html" data-registration-policy>términos y condiciones</a> y marca la casilla para poder crear tu cuenta.</p>
               <label>
                 <input type="checkbox" id="policy" aria-describedby="policyHelp policyError" required>
                 Acepto los términos y condiciones.
@@ -160,19 +160,29 @@
   </div>
 
 
+  <dialog id="registrationPolicyDialog" aria-label="Políticas y privacidad del registro">
+    <header class="registration-policy-actions">
+      <a class="btn btn-secondary" href="principal.html">Cancelar registro</a>
+      <form method="dialog">
+        <button class="btn btn-primary" type="submit" autofocus>Continuar registro</button>
+      </form>
+    </header>
+    <iframe id="registrationPolicyContent" title="Políticas y privacidad"></iframe>
+  </dialog>
+
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="site-footer__inner">
       <p class="site-footer__copy">© 2025 UTMentor. Todos los derechos reservados.</p>
       <nav class="site-footer__links" aria-label="Legal">
-        <a href="politicasYPrivacidad.html" class="site-footer__link">Políticas y privacidad</a>
+        <a href="politicasYPrivacidad.html" class="site-footer__link" data-registration-policy>Políticas y privacidad</a>
         <a href="donar.html" class="site-footer__link">Donar a la comunidad UTMentor</a>
       </nav>
     </div>
   </footer>
   <!-- TOAST -->
   <div id="toastMensaje" class="toast-custom"></div>
-  <script type="module" src="../js/registro.js?v=4"></script>
+  <script type="module" src="../js/registro.js?v=5"></script>
 </body>
 
 </html>

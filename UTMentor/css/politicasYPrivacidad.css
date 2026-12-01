@@ -140,3 +140,5 @@ body {
 .site-footer__link:hover {
   text-decoration: underline;
 }
+
+.legal-page.legal-in-registration .container { margin-top: 0; }

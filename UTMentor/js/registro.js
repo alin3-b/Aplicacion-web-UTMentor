@@ -110,6 +110,26 @@ function limpiarInputsRegistro() {
     if (policy) policy.checked = false;
 }
 
+const policyDialog = document.getElementById("registrationPolicyDialog");
+const policyFrame = document.getElementById("registrationPolicyContent");
+
+document.querySelectorAll("[data-registration-policy]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        if (!policyFrame.hasAttribute("src")) policyFrame.src = link.href;
+        link.focus({ preventScroll: true });
+        policyDialog.showModal();
+    });
+});
+
+policyDialog.querySelector("a").addEventListener("click", (event) => {
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        limpiarInputsRegistro();
+    }
+});
+
 window.addEventListener("load", limpiarInputsRegistro);
 window.addEventListener("pageshow", (event) => {
     if (event.persisted) cerrarSesion();
