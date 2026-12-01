@@ -349,6 +349,11 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  $("#viewWeeklySessions").addEventListener("click", () => {
+    $('.side-link[data-view="sesiones"]').click();
+    $("#dashboardTitle").focus();
+  });
+
   // acciones laterales
   // El botón switch-role se maneja dinámicamente en cargarPerfilCompletoDesdeAPI
   

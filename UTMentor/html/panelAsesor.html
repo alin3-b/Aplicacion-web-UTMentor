@@ -42,7 +42,7 @@
     <main class="main">
       <header class="topbar" role="banner">
         <div class="dashboard-heading">
-          <h1 id="dashboardTitle">Mis sesiones</h1>
+          <h1 id="dashboardTitle" tabindex="-1">Mis sesiones</h1>
           <p id="dashboardDescription">Gestiona tus próximas asesorías y revisa tu historial.</p>
         </div>
         <div class="user-chip">
@@ -222,6 +222,9 @@
           <h2 id="publishSummaryTitle">Resumen semanal</h2>
           <p id="publishSummaryWeek"></p>
           <strong id="publishSummaryCount"></strong>
+          <div class="mt">
+            <button id="viewWeeklySessions" class="btn ghost" type="button">Ver mis sesiones</button>
+          </div>
           <section id="publishResult" class="publish-result" hidden aria-labelledby="publishResultTitle">
             <h3 id="publishResultTitle">Última disponibilidad publicada</h3>
             <dl class="dl">
@@ -376,6 +379,6 @@
       </form>
     </dialog>
 
-    <script type="module" src="../js/panelAsesor.js?v=8"></script>
+    <script type="module" src="../js/panelAsesor.js?v=9"></script>
   </body>
 </html>
