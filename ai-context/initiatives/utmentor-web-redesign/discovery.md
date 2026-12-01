@@ -12,3 +12,7 @@ El sitio se sirve con Nginx y sus pantallas se actualizan con HTML, CSS y módul
 - Perfil público: generación automática de la descripción y sus estados de carga y error. Donaciones: formulario real de Stripe y sus estados de pago.
 
 El comentario de calificación y «Sobre mí» del asesorado están en Figma. La versión web actual no ofrece edición de esos campos en sus respectivos formularios.
+
+## Revisión de la portada
+
+En «01 · Prototipo completo», el marco «02 · Principal» muestra Preguntas frecuentes en la cabecera, el registro de ambos roles alineado a la izquierda, las métricas distribuidas en una fila y los testimonios sobre fondo blanco. Las cuatro preguntas aparecen en una sola columna con las respuestas visibles. Los valores del prototipo son ilustrativos.

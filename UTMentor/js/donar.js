@@ -2,32 +2,6 @@
 document.documentElement.classList.remove("no-js");
 
 /* ===========================
-   NAV MÓVIL (burger)
-=========================== */
-(function navMobile() {
-  const burger = document.querySelector(".burger");
-  const panel = document.getElementById("mobile-panel");
-  const label = burger?.querySelector(".burger-label");
-  if (!burger || !panel) return;
-
-  const setOpen = (open) => {
-    panel.classList.toggle("open", open);
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-    burger.setAttribute("title", open ? "Cerrar menú" : "Abrir menú");
-    if (label) label.textContent = open ? "Cerrar" : "Menú";
-  };
-
-  burger.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
-  panel.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
-  document.addEventListener("click", (e) => {
-    if (window.innerWidth > 860) return;
-    if (!panel.contains(e.target) && !burger.contains(e.target)) setOpen(false);
-  });
-})();
-
-/* ===========================
    UTILIDADES
 =========================== */
 function sanitizeInput(str) {

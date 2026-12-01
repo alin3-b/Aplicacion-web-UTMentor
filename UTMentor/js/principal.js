@@ -11,7 +11,7 @@ import { obtenerMetricas } from "./services/metricasService.js";
     const token = localStorage.getItem('token');
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
 
-    if (token && usuario) {
+    if (token && usuario && window.location.hash !== "#faq") {
       // Si el usuario ya tiene sesión, redirigir al panel correspondiente
       const roles = usuario.roles || [];
       // Priorizar rol activo si existe, sino el primer rol disponible
@@ -32,56 +32,6 @@ import { obtenerMetricas } from "./services/metricasService.js";
 })();
 
 document.documentElement.classList.remove("no-js");
-
-// ---------------- MENÚ MÓVIL ----------------
-(function () {
-  const burger = document.querySelector(".burger");
-  const panel = document.getElementById("mobile-panel");
-  const label = burger ? burger.querySelector(".burger-label") : null;
-
-  if (!burger || !panel) return;
-
-  function setOpen(open) {
-    panel.classList.toggle("open", open);
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-    burger.setAttribute("title", open ? "Cerrar menú" : "Abrir menú");
-    if (label) label.textContent = open ? "Cerrar" : "Menú";
-  }
-
-  burger.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
-  panel.addEventListener("click", (e) => {
-    if (e.target.closest("a")) setOpen(false);
-  });
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setOpen(false);
-  });
-  document.addEventListener("click", (e) => {
-    if (window.innerWidth > 860) return;
-    if (!panel.contains(e.target) && !burger.contains(e.target)) setOpen(false);
-  });
-})();
-
-// ---------------- NAV TRANSPARENTE ----------------
-(function () {
-  const navWrap = document.querySelector(".nav-wrap");
-  const hero = document.querySelector(".hero");
-  if (!navWrap || !hero) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const e = entries[0];
-      if (e.isIntersecting && e.intersectionRatio >= 0.3) {
-        navWrap.classList.add("is-transparent");
-      } else {
-        navWrap.classList.remove("is-transparent");
-      }
-    },
-    { threshold: [0, 0.3, 1] }
-  );
-
-  observer.observe(hero);
-})();
 
 // ---------------- TESTIMONIOS ----------------
 const testimonials = [
@@ -112,7 +62,9 @@ function renderTestimonial(idx) {
   const miniItems = avatarsListEl.querySelectorAll(".reviews-avatars__item");
   miniItems.forEach((item) => {
     const itemIndex = parseInt(item.getAttribute("data-index"), 10);
-    item.classList.toggle("reviews-avatars__item--active", itemIndex === idx);
+    const active = itemIndex === idx;
+    item.classList.toggle("reviews-avatars__item--active", active);
+    item.querySelector("button").setAttribute("aria-pressed", String(active));
   });
 }
 
@@ -310,43 +262,15 @@ async function cargarMetricas() {
   const metricas = await obtenerMetricas();
   if (!metricas) return;
 
-  const container = document.querySelector(".trust-metrics");
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="trust-metric">
-      <div class="trust-metric__value">+${metricas.asesoresActivos}</div>
-      <div class="trust-metric__label">asesores impartiendo temas cada semana.</div>
-    </div>
-    <div class="trust-metric">
-      <div class="trust-metric__value">+${metricas.calificaciones5}</div>
-      <div class="trust-metric__label">calificaciones de asesores con 5 estrellas.</div>
-    </div>
-    <div class="trust-metric">
-      <div class="trust-metric__value">+${metricas.temasImpartidos}</div>
-      <div class="trust-metric__label">temas impartidos.</div>
-    </div>
-    <div class="trust-metric">
-      <div class="trust-metric__value">${metricas.satisfaccionPromedio}/5</div>
-      <div class="trust-metric__label">en satisfacción de los usuarios.</div>
-    </div>
-  `;
+  for (const value of document.querySelectorAll("[data-metric]")) {
+    const raw = metricas[value.dataset.metric];
+    const number = Number(raw);
+    if (raw == null || !Number.isFinite(number)) continue;
+    value.textContent = value.dataset.metric === "satisfaccionPromedio"
+      ? number.toFixed(1) + "/5"
+      : (number > 0 ? "+" : "") + number.toLocaleString("es-MX");
+  }
 }
-
-// ---------------- FAQ ----------------
-(function () {
-  const items = document.querySelectorAll(".faq__item");
-  if (!items.length) return;
-
-  items.forEach((el) => {
-    el.addEventListener("toggle", () => {
-      if (!el.open) return;
-      items.forEach((other) => {
-        if (other !== el) other.open = false;
-      });
-    });
-  });
-})();
 
 // ---------------- INICIALIZACIÓN ----------------
 document.addEventListener("DOMContentLoaded", () => {

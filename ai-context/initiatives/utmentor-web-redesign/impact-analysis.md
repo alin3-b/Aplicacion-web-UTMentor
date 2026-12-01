@@ -7,3 +7,5 @@ Los dos paneles comparten la cabecera y la estructura lateral. Los contadores le
 Los formularios, métodos de autenticación, rutas, payloads y reglas de backend existentes conservan su contrato. El selector visual de donación actualiza el monto del flujo existente de Stripe. La rama no añade migraciones ni modifica el prototipo de Figma.
 
 La ejecución local usa el frontend de la rama en el puerto 8181 con la API y MySQL del entorno de datos ficticios. El almacenamiento de imágenes y los servicios externos se validan por separado.
+
+El menú de las pantallas públicas lleva a la sección de preguntas de la portada. El acceso a Políticas y privacidad permanece en el pie y en los términos de registro. Los enlaces a Registro preseleccionan el rol correspondiente y el visitante puede cambiarlo. Los números de Resultados y confianza se toman de la API y el carrusel conserva sus fotos y testimonios.

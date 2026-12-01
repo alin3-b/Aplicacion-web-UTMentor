@@ -1,6 +1,13 @@
 // ../js/registro.js
 document.documentElement.classList.remove("no-js");
 
+const rolesFromLink = new Map([
+    ["asesor", "1"],
+    ["estudiante", "2"],
+    ["ambos", "1,2"]
+]);
+const selectedRole = rolesFromLink.get(new URLSearchParams(window.location.search).get("role")) ?? "";
+
 /* ===========================================================
    UTILIDADES
 =========================================================== */
@@ -96,7 +103,7 @@ function limpiarInputsRegistro() {
     ];
     inputs.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = "";
+        if (el) el.value = id === "roles" ? selectedRole : "";
     });
 
     const policy = document.getElementById("policy");

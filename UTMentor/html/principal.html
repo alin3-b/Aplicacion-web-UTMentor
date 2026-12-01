@@ -7,9 +7,10 @@
   <title>UTMentor</title>
   <!-- Favicon -->
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
-  <link rel="preload" href="../css/principal.css" as="style">
-  <link rel="stylesheet" href="../css/principal.css">
-  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="preload" href="../css/principal.css?v=4" as="style">
+  <link rel="stylesheet" href="../css/principal.css?v=4">
+  <link rel="stylesheet" href="../css/design-system.css?v=4">
+  <script type="module" src="../js/public-navigation.js"></script>
 </head>
 
 <body class="landing-page">
@@ -17,23 +18,17 @@
     <nav class="nav" aria-label="Principal">
       <a href="principal.html" class="brand" aria-label="Ir al inicio">
         <img class="brand-logo brand-logo-default" src="../imagenes/logo.png" alt="UTMentor logo" />
-        <img class="brand-logo brand-logo-hero" src="../imagenes/logo-hero.png" alt="UTMentor logo blanco" />
       </a>
-
-      <button class="burger" title="Abrir menú" aria-label="Abrir menú" aria-expanded="false"
-        aria-controls="mobile-panel">
-        <span class="burger-box" aria-hidden="true">
-          <span class="burger-line"></span>
-        </span>
+      <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-panel">
+        <span class="burger-box" aria-hidden="true"><span class="burger-line"></span></span>
         <span class="burger-label">Menú</span>
       </button>
-
       <div id="mobile-panel" class="panel" role="group" aria-label="Acciones">
         <div class="links">
-          <a class="link" href="politicasYPrivacidad.html">Políticas de privacidad</a>
           <a class="link" href="explorar.html">Explorar</a>
+          <a class="link" href="#faq">Preguntas frecuentes</a>
           <a class="link" href="iniciarSesion.html">Iniciar sesión</a>
-          <a class="link cta" href="registro.html">Registrarse</a>
+          <a class="link cta" href="registro.html">Registrarme</a>
         </div>
       </div>
     </nav>
@@ -43,27 +38,22 @@
     <!-- HERO -->
     <section class="hero" aria-label="Reserva asesorías universitarias">
       <div class="hero__inner">
-        <h1 class="hero__title">Reserva asesorías universitarias en
-          minutos</h1>
+        <h1 class="hero__title">Reserva asesorías<br class="hero__break">
+          universitarias en minutos</h1>
         <p class="hero__subtitle">
-          Asesores publican. Asesorados reservan. Encuentra y agenda apoyo académico al instante.
+          Conecta con asesores de tu universidad, encuentra horarios disponibles y agenda la sesión que necesitas.
         </p>
-        <a class="hero__cta" href="explorar.html">Explorar</a>
-      </div>
-      <div class="hero__wave" aria-hidden="true"></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section class="about" aria-labelledby="about-title">
-      <div class="about__inner">
-        <h2 id="about-title" class="about__headline">
-          UTMentor es una aplicación web que expone funcionalidades de búsqueda, publicación y reserva de asesorías.
-        </h2>
+        <a class="hero__cta" href="explorar.html">Explorar asesores</a>
       </div>
     </section>
 
     <section class="benefits" aria-labelledby="benefits-title">
       <div class="benefits__inner">
+        <header class="benefits__intro">
+          <p class="benefits__eyebrow">UTMentor</p>
+          <h2 id="benefits-title">Una comunidad para aprender y compartir</h2>
+          <p>Encuentra apoyo académico entre estudiantes de la misma universidad, con perfiles, temas, horarios y reputación visibles.</p>
+        </header>
 
         <div class="benefits__cards">
           <!-- Card Estudiantes -->
@@ -234,24 +224,35 @@
         <h2 id="trust-title" class="trust__heading">
           Resultados y confianza
         </h2>
-      
-        <!-- Contenedor para métricas dinámicas -->
-        <div class="trust-metrics">
-          <!-- El contenido se llenará desde JS -->
-        </div>
-      </div>      
+
+        <ul class="trust-metrics trust-metrics--results">
+          <li class="trust-metric">
+            <span class="trust-metric__value" data-metric="asesoresActivos">—</span>
+            <span class="trust-metric__label">asesores impartiendo temas cada semana</span>
+          </li>
+          <li class="trust-metric">
+            <span class="trust-metric__value" data-metric="calificaciones5">—</span>
+            <span class="trust-metric__label">calificaciones de asesores con 5 estrellas</span>
+          </li>
+          <li class="trust-metric">
+            <span class="trust-metric__value" data-metric="temasImpartidos">—</span>
+            <span class="trust-metric__label">temas impartidos</span>
+          </li>
+          <li class="trust-metric">
+            <span class="trust-metric__value" data-metric="satisfaccionPromedio">—</span>
+            <span class="trust-metric__label">satisfacción de los usuarios</span>
+          </li>
+        </ul>
+      </div>
 
       <!-- Testimonios -->
       <section class="reviews" aria-labelledby="reviews-title">
-        <!-- Ola superior -->
-        <div class="reviews__wave-top" aria-hidden="true"></div>
-
         <div class="reviews__inner">
           <div class="reviews__cols">
             <!-- Columna izquierda: avatar grande + flechas -->
             <div class="reviews-left">
               <button class="reviews-arrow reviews-arrow--prev" aria-label="Anterior" data-action="prev">
-                ‹
+                ←
               </button>
 
               <div class="reviews-mainAvatar">
@@ -259,7 +260,7 @@
               </div>
 
               <button class="reviews-arrow reviews-arrow--next" aria-label="Siguiente" data-action="next">
-                ›
+                →
               </button>
             </div>
 
@@ -283,19 +284,29 @@
                 <!-- Se rellenan/actualizan desde JS.
                     Marcup inicial para accesibilidad / fallback: -->
                 <li class="reviews-avatars__item reviews-avatars__item--active" data-index="0">
-                  <img src="../imagenes/testimony1.jpeg" alt="Yoleth V." />
+                  <button type="button" aria-pressed="true">
+                    <img src="../imagenes/testimony1.jpeg" alt="Yoleth V." />
+                  </button>
                 </li>
                 <li class="reviews-avatars__item" data-index="1">
-                  <img src="../imagenes/testimony2.jpeg" alt="Robert H." />
+                  <button type="button" aria-pressed="false">
+                    <img src="../imagenes/testimony2.jpeg" alt="Robert H." />
+                  </button>
                 </li>
                 <li class="reviews-avatars__item" data-index="2">
-                  <img src="../imagenes/testimony3.jpeg" alt="Javier S." />
+                  <button type="button" aria-pressed="false">
+                    <img src="../imagenes/testimony3.jpeg" alt="Javier S." />
+                  </button>
                 </li>
                 <li class="reviews-avatars__item" data-index="3">
-                  <img src="../imagenes/testimony4.jpeg" alt="Zuri C." />
+                  <button type="button" aria-pressed="false">
+                    <img src="../imagenes/testimony4.jpeg" alt="Zuri C." />
+                  </button>
                 </li>
                 <li class="reviews-avatars__item" data-index="4">
-                  <img src="../imagenes/testimony5.jpeg" alt="Frida M." />
+                  <button type="button" aria-pressed="false">
+                    <img src="../imagenes/testimony5.jpeg" alt="Frida M." />
+                  </button>
                 </li>
               </ul>
 
@@ -303,8 +314,6 @@
           </div>
         </div>
 
-        <!-- Ola inferior -->
-        <div class="reviews__wave-bottom" aria-hidden="true"></div>
       </section>
     </section>
 
@@ -349,7 +358,7 @@
       </div>
     </section>
 
-    <section id="faq" class="faq" aria-labelledby="faq-title">
+    <section id="faq" class="faq" tabindex="-1" aria-labelledby="faq-title">
       <div class="faq__inner">
         <header class="faq__head">
           <h2 id="faq-title" class="faq__title">
@@ -361,86 +370,30 @@
           </p>
         </header>
 
-        <div class="faq__grid">
-          <!-- 1 -->
-          <details class="faq__item" open>
-            <summary class="faq__q">
-              ¿Puedo tener el rol de Asesor y Asesorado a la vez?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              Sí. Durante el registro, puedes seleccionar la opción "Ambos Roles".
-              Al iniciar sesión podras elegir con que rol deseas iniciar.
-            </div>
-          </details>
-
-          <!-- 2 -->
-          <details class="faq__item">
-            <summary class="faq__q">
-              ¿Qué sucede si necesito cancelar una sesión?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              Tanto el Asesorado como el Asesor pueden cancelar. La
-              cancelación solo es posible con un plazo mínimo de un día (24 horas) antes de la hora agendada.
-            </div>
-          </details>
-
-          <!-- 3 -->
-          <details class="faq__item">
-            <summary class="faq__q">
-              ¿Puedo explorar sin crear una cuenta?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              Sí. Puedes explorar materias y perfiles libremente. Para
-              reservar, calificar o guardar en favoritos a un asesor
-              necesitas iniciar sesión.
-            </div>
-          </details>
-
-          <!-- 4 -->
-          <details class="faq__item">
-            <summary class="faq__q">
-              ¿UTMentor incluye chat o videollamadas?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              No. La comunicación (acuerdos sobre el lugar de la asesoría, links de videollamada, etc.) debe realizarse
-              fuera de la plataforma, usando el correo electrónico proporcionado.
-            </div>
-          </details>
-
-          <!-- 5 -->
-          <details class="faq__item">
-            <summary class="faq__q">
-              ¿Las sesiones pueden ser por videollamada?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              Sí. Además de sesiones presenciales, puedes recibir asesorías
-              por videollamada cuando ambas partes lo acuerden.
-            </div>
-          </details>
-
-          <!-- 6 -->
-          <details class="faq__item">
-            <summary class="faq__q">
-              ¿Cómo se calcula la reputación de cada asesor?
-              <span class="faq__chev" aria-hidden="true"></span>
-            </summary>
-            <div class="faq__a">
-              De acuerdo a la puntuación promedio obtenida en la aplicación web
-              y el número de asesorías completadas.
-            </div>
-          </details>
-        </div>
+        <dl class="faq__list">
+          <div class="faq__item">
+            <dt class="faq__q">¿Cómo reservo una asesoría?</dt>
+            <dd class="faq__a">Explora un perfil, consulta su calificación y las sesiones realizadas, y selecciona un horario. Inicia sesión para confirmar la reserva, guardar asesores o calificar.</dd>
+          </div>
+          <div class="faq__item">
+            <dt class="faq__q">¿Puedo ser asesor y asesorado?</dt>
+            <dd class="faq__a">Sí. Puedes registrar ambos roles y elegir cómo entrar al iniciar sesión.</dd>
+          </div>
+          <div class="faq__item">
+            <dt class="faq__q">¿Dónde ocurre la sesión?</dt>
+            <dd class="faq__a">La plataforma organiza la reserva. Usen el correo de contacto para acordar dónde reunirse o compartir el enlace de la videollamada.</dd>
+          </div>
+          <div class="faq__item">
+            <dt class="faq__q">¿Qué sucede si necesito cancelar una sesión?</dt>
+            <dd class="faq__a">El asesor y el asesorado pueden cancelar hasta 24 horas antes de la sesión agendada.</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <section class="trust" aria-labelledby="trust-title">
+    <section class="trust support" aria-labelledby="support-title">
       <div class="trust__inner">
-        <h2 id="trust-title" class="trust__heading">
+        <h2 id="support-title" class="trust__heading">
           Apoya a UTMentor
         </h2>
 
@@ -483,7 +436,7 @@
           </div>
         </div>
 
-        <div class="trust__both" style="padding-top:2rem; padding-bottom:2rem;">
+        <div class="trust__both">
           <a href="donar.html" class="benefits-card__cta">
             Donar ahora
           </a>
@@ -501,12 +454,12 @@
       </p>
 
       <nav class="site-footer__links" aria-label="Legal">
-        <a href="politicasYPrivacidad.html" class="site-footer__link">Politicas y privacidad</a>
+        <a href="politicasYPrivacidad.html" class="site-footer__link">Políticas y privacidad</a>
       </nav>
     </div>
   </footer>
 
-  <script type="module" src="../js/principal.js"></script>
+  <script type="module" src="../js/principal.js?v=4"></script>
 </body>
 
 </html>

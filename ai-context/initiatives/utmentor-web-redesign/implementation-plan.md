@@ -9,3 +9,5 @@
 ## Resultado de la revisión
 
 Respondieron las diez páginas, los estilos, Inter y los endpoints públicos de exploración y métricas. MySQL respondió correctamente. Se observaron en el navegador los formularios y modales sin confirmar bajas ni pagos. La descripción automática del perfil público devolvió un error del proveedor en el entorno local. Quedaron pendientes pruebas del envío de correo, carga de imagen y confirmación de pago.
+
+Se verificaron la navegación hacia Preguntas frecuentes desde el menú móvil y desde Registro, las cuatro respuestas visibles, la alineación del registro de ambos roles, la selección inicial «Ambos» y el funcionamiento del carrusel con teclado. La portada mostró las cuatro métricas reales en una fila en escritorio y las respuestas sin desbordamiento a 390 px.
