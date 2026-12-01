@@ -138,6 +138,12 @@
 }
 .dashboard .form :is(input, select):disabled { color: var(--muted); background: #eceef3; }
 .dashboard .form .hint { font: var(--type-caption); margin-top: 4px; }
+.dashboard #goToTopics {
+  color: var(--accent-text);
+  font: var(--type-button);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
 .dashboard .danger-area { padding: 20px; border-radius: 12px; background: #fff1f3; }
 .dashboard .danger-area h2 { margin: 0 0 6px; }
 .dashboard .danger-area p { color: var(--muted); margin: 0 0 16px; }

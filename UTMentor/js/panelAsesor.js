@@ -679,7 +679,8 @@ function preparePublishForm() {
     else if (capacity.value === "1") capacity.value = "2";
   };
   updateFields();
-  goToTopics.onclick = () => {
+  goToTopics.onclick = (event) => {
+    event.preventDefault();
     $('.side-link[data-view="perfil"]').click();
     $("#addTopic").click();
   };
