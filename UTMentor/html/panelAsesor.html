@@ -11,8 +11,10 @@
   <link rel="preload" href="../css/panelAsesor.css" as="style">
   <link rel="stylesheet" href="../css/panelAsesor.css">
   <link rel="stylesheet" href="../css/panelAsesorado.css">
-  </head>
-  <body>
+    <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+  <body class="dashboard dashboard-advisor">
     <!-- Barra lateral -->
     <aside class="sidebar" aria-label="Navegación lateral">
       <div class="brand">
@@ -20,20 +22,18 @@
       </div>
 
       <nav class="side-nav">
-        <button class="side-link is-active" data-view="sesiones">
+        <button class="side-link is-active" data-view="sesiones" aria-current="true">
           <span>Mis sesiones</span>
         </button>
         <button class="side-link" data-view="publicar">
-          <span>Añadir asesoría</span>
+          <span>Publicar disponibilidad</span>
         </button>
         <button class="side-link" data-view="perfil">
-          <span>Editar perfil</span>
+          <span>Perfil y temas</span>
         </button>
       </nav>
 
       <div class="side-footer">
-        <button class="link-danger" data-action="delete-account">Eliminar
-          perfil</button>
         <button class="link" data-action="logout">Cerrar sesión</button>
       </div>
     </aside>
@@ -41,6 +41,10 @@
     <!-- Contenido -->
     <main class="main">
       <header class="topbar" role="banner">
+        <div class="dashboard-heading">
+          <h1 id="dashboardTitle">Mis sesiones</h1>
+          <p id="dashboardDescription">Gestiona tus próximas asesorías y revisa tu historial.</p>
+        </div>
         <div class="user-chip">
           <img id="chipAvatar" src="../imagenes/profilepicture.jpg"
             alt="Foto de perfil" />
@@ -49,21 +53,22 @@
             <small id="chipCareer">...</small>
           </div>
         </div>
-        <button class="btn ghost" data-action="switch-role" title="Cambiar a vista de asesorado">
-          <span>Vista: Asesor</span>
+        <button class="btn secondary" data-action="switch-role" hidden title="Cambiar a vista de asesorado">
+          <span>Cambiar a asesorado</span>
           <span aria-hidden="true">⇄</span>
         </button>
       </header>
 
       <!-- Vista: Mis sesiones -->
-      <section class="view is-visible" id="view-sesiones"
+      <section class="view is-visible" id="view-sesiones" data-description="Gestiona tus próximas asesorías y revisa tu historial."
         aria-labelledby="h-sesiones">
+        <dl class="dashboard-stats" aria-label="Resumen de sesiones">
+          <div class="card"><dt>Próximas esta semana</dt><dd data-stat="upcoming">—</dd></div>
+          <div class="card"><dt>Sesiones realizadas</dt><dd data-stat="completed">—</dd></div>
+          <div class="card"><dt>Calificación promedio</dt><dd data-stat="average">—</dd></div>
+        </dl>
         <div class="section-header">
-          <div class="section-info">
-            <h2 id="h-sesiones" class="h">Mis sesiones</h2>
-            <p class="muted">Gestiona únicamente sesiones dentro de la semana
-              seleccionada.</p>
-          </div>
+          <h2 id="h-sesiones" class="visually-hidden">Mis sesiones</h2>
           <div class="week-controls" aria-label="Selector semanal">
             <button class="btn ghost" id="prevWeek"
               aria-label="Semana anterior">←</button>
@@ -85,11 +90,8 @@
                 <span class="dim" data-slot="date">Lun 10:00–11:00</span>
               </div>
               <div class="session-actions">
-                <button class="btn icon" data-action="toggle">
-                  <span aria-hidden="true">＋</span><span class="sr-only">Ver
-                    detalles</span>
-                </button>
-                <button class="btn danger"
+                <button class="btn secondary" data-action="toggle" aria-expanded="false">Ver detalles</button>
+                <button class="btn danger ghost"
                   data-action="cancel">Cancelar</button>
               </div>
             </div>
@@ -111,12 +113,13 @@
       </section>
 
       <!-- Vista: Publicar disponibilidad -->
-      <section class="view" id="view-publicar" aria-labelledby="h-publicar">
-        <h2 id="h-publicar" class="h">Publicar disponibilidad</h2>
+      <section class="view" id="view-publicar" data-description="Define tema, modalidad, fecha y horario." aria-labelledby="h-publicar">
+        <h2 id="h-publicar" class="visually-hidden">Publicar disponibilidad</h2>
         <p class="muted">Publica sesiones dentro de la semana seleccionada. Los
           campos marcados son obligatorios.</p>
 
-        <form id="publishForm" class="form" novalidate>
+        <form id="publishForm" class="form card" novalidate>
+          <h2 class="form-heading">Nueva disponibilidad</h2>
           <div class="grid">
             <!-- 1. Modalidad -->
             <label class="field">
@@ -210,31 +213,37 @@
           <div class="form-actions">
             <button class="btn ghost" type="reset"
               id="cancelPublish">Cancelar</button>
-            <button class="btn" type="submit">Publicar</button>
+            <button class="btn" type="submit">Publicar disponibilidad</button>
           </div>
 
           <div class="publish-result" id="publishResult" hidden></div>
         </form>
+        <aside class="publish-summary" aria-labelledby="publishSummaryTitle">
+          <h2 id="publishSummaryTitle">Resumen semanal</h2>
+          <p id="publishSummaryWeek"></p>
+          <strong id="publishSummaryCount"></strong>
+        </aside>
       </section>
 
       <!-- Vista: Perfil -->
-      <section class="view" id="view-perfil" aria-labelledby="h-perfil">
-        <h2 id="h-perfil" class="h">Perfil</h2>
+      <section class="view" id="view-perfil" data-description="Actualiza tu información y los temas que impartes." aria-labelledby="h-perfil">
+        <h2 id="h-perfil" class="visually-hidden">Perfil y temas</h2>
 
         <div class="profile">
           <div class="profile-photo">
             <img id="profileAvatar" src="../imagenes/profilepicture.jpg"
               alt="Foto de perfil" style="cursor: pointer" title="Clic para cambiar foto" />
-            <div class="mt" style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+            <div class="photo-actions">
               <label class="btn ghost">
-                Cargar foto
+                Cambiar foto
                 <input id="photoInput" type="file" accept="image/*" hidden>
               </label>
               <button id="deletePhotoBtn" class="btn danger ghost" type="button">Eliminar foto</button>
             </div>
           </div>
 
-          <div class="profile-content">
+          <div class="profile-content card">
+            <h2 class="form-heading">Información del perfil</h2>
             <form id="profileForm" class="form">
               <div class="grid">
                 <label class="field">
@@ -308,6 +317,11 @@
                 </div>
               </form>
             </div>
+            <section class="danger-area" aria-labelledby="dangerTitle">
+              <h2 id="dangerTitle">Eliminar cuenta</h2>
+              <p>Esta acción requiere confirmación y no se puede deshacer.</p>
+              <button class="btn danger" type="button" data-action="delete-account">Eliminar cuenta</button>
+            </section>
           </div>
         </div>
 
@@ -350,6 +364,6 @@
       </form>
     </dialog>
 
-    <script src="../js/panelAsesor.js" defer></script>
+    <script type="module" src="../js/panelAsesor.js?v=2"></script>
   </body>
 </html>

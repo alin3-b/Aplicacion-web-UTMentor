@@ -6,13 +6,14 @@
   <title>Restablecer contraseña · UTMentor</title>
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../css/iniciarSesion.css">
+  <link rel="stylesheet" href="../css/design-system.css">
 </head>
 <body class="auth-body">
   <!-- NAV FIJO -->
   <header class="nav-wrap" role="banner">
     <nav class="nav" aria-label="Principal">
       <a href="principal.html" class="brand" aria-label="Ir al inicio">
-        <img src="../imagenes/logo-hero.png" alt="UTMentor" />
+        <img src="../imagenes/logo.png" alt="UTMentor" />
       </a>
     </nav>
   </header>
@@ -27,7 +28,8 @@
 
       <form id="resetForm" class="login-form" novalidate>
         <!-- Nueva contraseña -->
-        <label class="input-group password-group">
+        <label class="auth-label" for="password">Nueva contraseña</label>
+        <div class="input-group password-group">
           <input id="password" name="password" type="password" 
                  placeholder="Nueva contraseña" autocomplete="new-password" required
                  aria-describedby="pwError pwHelp">
@@ -35,7 +37,7 @@
             <span class="pw-eye" aria-hidden="true"></span>
           </button>
           <p id="pwError" class="input-error" role="alert" aria-live="polite"></p>
-        </label>
+        </div>
         
         <!-- Requisitos -->
         <ul id="pwHelp" class="checks" aria-live="polite">
@@ -47,7 +49,8 @@
         </ul>
 
         <!-- Confirmar contraseña -->
-        <label class="input-group password-group">
+        <label class="auth-label" for="confirm">Confirmar contraseña</label>
+        <div class="input-group password-group">
           <input id="confirm" name="confirm" type="password" 
                  placeholder="Confirmar contraseña" autocomplete="new-password" required
                  aria-describedby="cfError">
@@ -55,7 +58,7 @@
             <span class="pw-eye" aria-hidden="true"></span>
           </button>
           <p id="cfError" class="input-error" role="alert" aria-live="polite"></p>
-        </label>
+        </div>
 
         <button id="submitBtn" class="btn-login" type="submit">Restablecer contraseña</button>
 

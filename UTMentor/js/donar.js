@@ -54,13 +54,34 @@ async function apiPost(url, body) {
 /* ===========================
    SELECCIÓN DE MONTO
 =========================== */
-const buttons = document.querySelectorAll(".don-amount");
-const input = document.getElementById("don-custom");
+const amountInput = document.getElementById("amount");
+const presetButtons = [...document.querySelectorAll(".don-amount")];
+const customAmount = document.getElementById("customAmount");
+const submit = document.getElementById("submit");
 
-buttons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    input.value = btn.dataset.value;
+function updatePreset(selected) {
+  for (const button of [...presetButtons, customAmount]) {
+    button.setAttribute("aria-pressed", String(button === selected));
+  }
+}
+
+for (const button of presetButtons) {
+  button.addEventListener("click", () => {
+    updatePreset(button);
+    if (amountInput.value !== button.dataset.value || !elements) {
+      amountInput.value = button.dataset.value;
+      generarIntentoPago();
+    }
   });
+}
+customAmount.addEventListener("click", () => {
+  updatePreset(customAmount);
+  amountInput.focus();
+  amountInput.select();
+});
+amountInput.addEventListener("input", () => {
+  updatePreset(customAmount);
+  submit.disabled = true;
 });
 
 /* ===========================
@@ -69,6 +90,7 @@ buttons.forEach(btn => {
 const stripe = Stripe("pk_test_51STq7ZF3d8y3BiJnJqaXNEFHJc4WQs8WzjXmCd4ENlblsFGVHRPVjRjp6gBFxw3P5KS593DjoxScDh169C0WIxUh00ryapalUb");
 let elements;
 let paymentElement;
+let paymentRequest = 0;
 
 function mostrarMensaje(texto, tipo) {
   const mensaje = document.getElementById("mensaje");
@@ -79,18 +101,22 @@ function mostrarMensaje(texto, tipo) {
 
 function mostrarLoader(activo) {
   document.getElementById("loader").style.display = activo ? "block" : "none";
-  document.getElementById("submit").disabled = activo;
+  submit.disabled = activo || !elements;
 }
 
 /* ===========================
    CREAR PAYMENT INTENT
 =========================== */
 async function generarIntentoPago() {
-  const amount = Number(document.getElementById("amount").value);
+  const request = ++paymentRequest;
+  const amount = amountInput.valueAsNumber;
+  paymentElement?.unmount();
+  paymentElement = null;
+  elements = null;
   mostrarLoader(true);
   mostrarMensaje("", "");
 
-  if (!amount || amount <= 0) {
+  if (!Number.isFinite(amount) || !amountInput.validity.valid || amount < Number(amountInput.min)) {
     mostrarMensaje("❌ Ingresa un monto válido", "error");
     mostrarLoader(false);
     return;
@@ -98,30 +124,36 @@ async function generarIntentoPago() {
 
   try {
     const { ok, data } = await apiPost("/api/pagos/donar", { amount });
+    if (request !== paymentRequest || amount !== amountInput.valueAsNumber) return;
     if (!ok) throw new Error(data.message || "Error al crear el pago");
 
     const clientSecret = data.clientSecret;
-    if (elements && paymentElement) paymentElement.unmount();
 
     elements = stripe.elements({ clientSecret });
     paymentElement = elements.create("payment");
     paymentElement.mount("#payment-element");
 
   } catch (err) {
-    mostrarMensaje("❌ No se pudo preparar el pago: " + err.message, "error");
+    if (request === paymentRequest) {
+      elements = null;
+      mostrarMensaje("❌ No se pudo preparar el pago: " + err.message, "error");
+    }
   } finally {
-    mostrarLoader(false);
+    if (request === paymentRequest) mostrarLoader(false);
   }
 }
 
-document.getElementById("amount").addEventListener("change", generarIntentoPago);
+amountInput.addEventListener("change", generarIntentoPago);
 generarIntentoPago();
 
 /* ===========================
    CONFIRMAR PAGO
 =========================== */
-document.getElementById("submit").addEventListener("click", async () => {
+submit.addEventListener("click", async () => {
+  if (!elements) return;
   mostrarLoader(true);
+  amountInput.disabled = true;
+  for (const button of [...presetButtons, customAmount]) button.disabled = true;
   mostrarMensaje("", "");
 
   try {
@@ -139,6 +171,8 @@ document.getElementById("submit").addEventListener("click", async () => {
   } catch (err) {
     mostrarMensaje("❌ Error inesperado: " + err.message, "error");
   } finally {
+    amountInput.disabled = false;
+    for (const button of [...presetButtons, customAmount]) button.disabled = false;
     mostrarLoader(false);
   }
 });

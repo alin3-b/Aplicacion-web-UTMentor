@@ -1,3 +1,5 @@
+import { showDashboardView } from "./dashboard.js";
+
 /**
  * Mostrar/ocultar indicador de carga en un elemento
  */
@@ -117,6 +119,8 @@ async function cargarPerfilCompletoDesdeAPI() {
       state.profile.advisoriesGiven = result.numero_sesiones;
       state.profile.avatar = result.ruta_foto || "../imagenes/profilepicture.jpg";
       state.profile.stars = result.puntuacion_promedio;
+      document.querySelector('[data-stat="completed"]').textContent = state.profile.advisoriesGiven ?? "—";
+      document.querySelector('[data-stat="average"]').textContent = state.profile.stars ?? "—";
       state.profile.roles = result.roles || [];
 
       // Actualizar localStorage para mantener sincronía
@@ -342,11 +346,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   // sidebar navegación
   $$(".side-link[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      $$(".side-link").forEach((b) => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      const id = btn.dataset.view;
-      $$(".view").forEach((v) => v.classList.remove("is-visible"));
-      $(`#view-${id}`).classList.add("is-visible");
+      const id = showDashboardView(btn);
       if (id === "sesiones") renderSessions();
       if (id === "publicar") preparePublishForm();
       if (id === "perfil") {
@@ -533,6 +533,12 @@ function renderSessions() {
 
   // (en producción pedir al backend filtrado semanal)
   const weekSessions = state.sessions.filter((s) => withinWeek(s.date));
+  document.querySelector('[data-stat="upcoming"]').textContent =
+    weekSessions.filter((session) => session.date.end > new Date()).length;
+  document.getElementById("publishSummaryWeek").textContent = weekLabel(currentMonday);
+  document.getElementById("publishSummaryCount").textContent = weekSessions.length === 1
+    ? "1 espacio publicado"
+    : weekSessions.length + " espacios publicados";
   if (!weekSessions.length) {
     ul.innerHTML = `<li class="card"><p class="dim">No tienes sesiones programadas esta semana.</p></li>`;
     return;
@@ -583,9 +589,12 @@ function renderSessions() {
       s.date.end
     );
 
-    li.querySelector('[data-action="toggle"]').addEventListener("click", async () => {
+    const toggle = li.querySelector('[data-action="toggle"]');
+    toggle.addEventListener("click", async () => {
       const detail = li.querySelector(".session-detail");
       const hidden = detail.hasAttribute("hidden");
+      toggle.setAttribute("aria-expanded", String(hidden));
+      toggle.textContent = hidden ? "Ocultar detalles" : "Ver detalles";
       if (hidden) {
         detail.removeAttribute("hidden");
         // Cargar estudiantes inscritos si hay alguno

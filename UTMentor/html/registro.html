@@ -8,6 +8,7 @@
   <!-- Favicon -->
   <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../css/registro.css">
+  <link rel="stylesheet" href="../css/design-system.css">
 </head>
 
 <body class="auth-body">
@@ -16,18 +17,17 @@
   <header class="nav-wrap" role="banner">
     <nav class="nav" aria-label="Principal">
       <a href="principal.html" class="brand" aria-label="Ir al inicio">
-        <img src="../imagenes/logo-hero.png" alt="UTMentor" />
+        <img src="../imagenes/logo.png" alt="UTMentor" />
       </a>
     </nav>
   </header>
 
   <!-- CONTENEDOR LOGIN -->
   <main class="login-main" role="main">
-    <div class="login-panel" style="max-width: 520px">
-      <h2 class="login-title">Crear usuario</h2>
-      <p class="login-sub">Registra una nueva cuenta en UTMentor</p>
+    <div class="login-panel register-panel">
+      <h1 class="login-title">Crear usuario</h1>
       <p class="login-sub" style="font-size: 0.9rem; margin-top: 0.5rem;">
-        ¿Ya tienes cuenta? <a href="iniciarSesion.html" class="link-blanco" style="text-decoration: underline;">Inicia sesión aquí</a>
+        ¿Ya tienes cuenta? <a href="iniciarSesion.html" class="register-link" style="text-decoration: underline;">Inicia sesión aquí</a>
       </p>
 
       <div class="card" style="box-shadow:none; background:transparent; padding:0;">
@@ -84,7 +84,7 @@
           
             <!-- 5️⃣ Correo -->
             <div class="mb-3">
-              <label class="form-label" for="correo">Correo</label>
+              <label class="form-label" for="correo">Correo institucional</label>
               <input type="text" id="correo"> <!-- CAMBIO: era type="email" -->
               <div id="errorCorreo" class="error-msg"></div>
             </div>
@@ -112,7 +112,7 @@
             <div class="mb-3">
               <label>
                 <input type="checkbox" id="policy"> <!-- CAMBIO: sin required -->
-                Acepto los <a href="politicasYPrivacidad.html" target="_blank" class="link-blanco">términos y condiciones</a>
+                Acepto los <a href="politicasYPrivacidad.html" target="_blank" class="register-link">términos y condiciones</a>
               </label>
               <div id="policyError" class="error-msg"></div>
             </div>
@@ -120,7 +120,7 @@
             <!-- Botones -->
             <div class="btn-row" style="margin-top: 20px;">
               <a href="principal.html" class="btn btn-secondary">Cancelar</a>
-              <button type="submit" class="btn btn-primary">Iniciar</button> <!-- NO TOQUÉ EL TEXTO -->
+              <button type="submit" class="btn btn-primary">Crear cuenta</button>
             </div>
           
           </form>
