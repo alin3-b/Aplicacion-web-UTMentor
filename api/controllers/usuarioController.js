@@ -696,7 +696,7 @@ export async function getEstudiantesInscritosController(req, res) {
 
 export async function crearDisponibilidadController(req, res) {
   const { id } = req.params;
-  const { fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad } = req.body;
+  const { fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema = null, precio, capacidad } = req.body;
 
   const utcDate = (value) => new Date(
     /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}$/.test(value)
@@ -754,6 +754,9 @@ export async function crearDisponibilidadController(req, res) {
       }
     });
   } catch (error) {
+    if (error.code === "TEMA_LIBRE_SIN_TEMAS") {
+      return res.status(400).json({ code: error.code, error: error.message });
+    }
     console.error("Error al crear disponibilidad:", error);
     res.status(500).json({ error: "Error interno del servidor" });
   }

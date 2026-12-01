@@ -130,7 +130,8 @@ async function cargarPerfilCompletoDesdeAPI() {
       localStorage.setItem("usuario", JSON.stringify(usuario));
 
       // Actualizar estado de temas
-      if (result.temas && Array.isArray(result.temas)) {
+      if (Array.isArray(result.temas)) {
+        state.topicsLoaded = true;
         state.topics = result.temas.map((t) => ({
           id_tema: t.id_tema,
           topic: t.nombre_tema,
@@ -271,12 +272,8 @@ const state = {
     advisoriesGiven: 24,
     roles: [],
   },
-  topics: [
-    { topic: "Cálculo diferencial", area: "Matemáticas" },
-    { topic: "Resistencia de materiales", area: "Física" },
-    { topic: "AutoCAD básico", area: "Diseño" },
-    { topic: "Tema Libre", area: "Diseño" },
-  ],
+  topics: [],
+  topicsLoaded: false,
   // Sesiones de ejemplo. En product, las filtrarás por semana desde tu backend.
   sessions: [],
 };
@@ -648,6 +645,8 @@ async function cancelAvailability(id, button) {
 function preparePublishForm() {
   const form = $("#publishForm");
   const topic = $("#topicSel");
+  const goToTopics = $("#goToTopics");
+  const freeTopic = "libre";
   const date = $("#publishDate");
   const mode = $("#modeSel");
   const type = $("#typeSel");
@@ -659,13 +658,18 @@ function preparePublishForm() {
   date.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   const previousTopic = topic.value;
-  topic.replaceChildren(new Option("Tema libre", ""), ...state.topics.map((item) =>
+  topic.replaceChildren(new Option("Tema libre", freeTopic), ...state.topics.map((item) =>
     new Option(item.topic, String(item.id_tema))
   ), new Option("Agregar un tema en mi perfil…", "new"));
   if ([...topic.options].some((option) => option.value === previousTopic)) topic.value = previousTopic;
 
   const selectedTopic = () => state.topics.find((item) => String(item.id_tema) === topic.value);
+  const needsTopics = () => topic.value === freeTopic && state.topicsLoaded && state.topics.length === 0;
   const updateFields = () => {
+    const missingTopics = needsTopics();
+    $("#topicWarning").hidden = !missingTopics;
+    $("#topicHelp").hidden = missingTopics;
+    topic.setAttribute("aria-describedby", missingTopics ? "topicRequired" : "topicHelp");
     area.value = selectedTopic()?.area || "Cualquier área";
     $("#modeHint").hidden = mode.value !== "any";
     const group = type.value === "grupal";
@@ -675,11 +679,14 @@ function preparePublishForm() {
     else if (capacity.value === "1") capacity.value = "2";
   };
   updateFields();
+  goToTopics.onclick = () => {
+    $('.side-link[data-view="perfil"]').click();
+    $("#addTopic").click();
+  };
   topic.onchange = () => {
     if (topic.value === "new") {
-      topic.value = "";
-      $('.side-link[data-view="perfil"]').click();
-      $("#addTopic").click();
+      topic.value = freeTopic;
+      goToTopics.click();
     }
     updateFields();
   };
@@ -690,6 +697,10 @@ function preparePublishForm() {
 
   form.onsubmit = async (event) => {
     event.preventDefault();
+    if (needsTopics()) {
+      goToTopics.focus();
+      return;
+    }
     if (!form.reportValidity()) return;
 
     const start = new Date(date.value + "T" + $("#startTime").value);
@@ -717,6 +728,13 @@ function preparePublishForm() {
         body: JSON.stringify(details),
       });
       const published = await response.json();
+      if (published.code === "TEMA_LIBRE_SIN_TEMAS") {
+        state.topics = [];
+        state.topicsLoaded = true;
+        preparePublishForm();
+        goToTopics.focus();
+        return;
+      }
       if (!response.ok) {
         return toast(published.error || published.message || "No se pudo publicar la disponibilidad.", "danger");
       }

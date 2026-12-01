@@ -155,14 +155,18 @@
             </label>
 
             <!-- 4. Tema -->
-            <label class="field">
-              <span class="label">Tema</span>
+            <div class="field">
+              <label class="label" for="topicSel">Tema</label>
               <div class="with-inline">
-                <select id="topicSel" required></select>
+                <select id="topicSel" required aria-describedby="topicHelp"></select>
               </div>
-              <small class="hint">Si seleccionas “tema libre”, los asesorados
+              <small class="hint" id="topicHelp">Si seleccionas “tema libre”, los asesorados
                 podrán elegir para esta sesión cualquiera de tus temas.</small>
-            </label>
+              <div id="topicWarning" hidden>
+                <p class="hint" id="topicRequired">Aún no tienes temas guardados. Agrega al menos uno para que quien reserve pueda elegirlo.</p>
+                <button class="btn ghost" id="goToTopics" type="button">Ir a Perfil y temas</button>
+              </div>
+            </div>
 
             <!-- 5. Tipo de sesión -->
             <label class="field">
@@ -372,6 +376,6 @@
       </form>
     </dialog>
 
-    <script type="module" src="../js/panelAsesor.js?v=6"></script>
+    <script type="module" src="../js/panelAsesor.js?v=7"></script>
   </body>
 </html>
