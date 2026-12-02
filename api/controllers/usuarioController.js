@@ -696,10 +696,21 @@ export async function getEstudiantesInscritosController(req, res) {
 
 export async function crearDisponibilidadController(req, res) {
   const { id } = req.params;
-  const { fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad } = req.body;
+  const { fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema = null, precio, capacidad } = req.body;
 
-  console.log("🔍 DEBUG crear disponibilidad - req.body:", req.body);
-  console.log("  - fk_tema recibido:", fk_tema, "tipo:", typeof fk_tema);
+  const utcDate = (value) => new Date(
+    /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}$/.test(value)
+      ? value.replace(" ", "T") + "Z"
+      : value
+  );
+  if (typeof fecha_inicio !== "string" || typeof fecha_fin !== "string") {
+    return res.status(400).json({ error: "Indica una fecha y hora de inicio y de fin." });
+  }
+  const start = utcDate(fecha_inicio);
+  const end = utcDate(fecha_fin);
+  if (!(start > new Date()) || !(end > start)) {
+    return res.status(400).json({ error: "Usa una fecha y hora futuras y una hora de fin posterior al inicio." });
+  }
 
   // Validación de capacidad
   let capacidadFinal = 1;
@@ -715,8 +726,8 @@ export async function crearDisponibilidadController(req, res) {
   try {
     const id_disponibilidad = await createDisponibilidad({
       fk_asesor: id,
-      fecha_inicio,
-      fecha_fin,
+      fecha_inicio: start.toISOString().slice(0, 19),
+      fecha_fin: end.toISOString().slice(0, 19),
       modalidad,
       tipo_sesion,
       fk_tema,
@@ -724,6 +735,9 @@ export async function crearDisponibilidadController(req, res) {
       capacidad: capacidadFinal
     });
 
+    if (id_disponibilidad === null) {
+      return res.status(409).json({ error: "Ya publicaste una disponibilidad que se empalma con este horario." });
+    }
     res.status(201).json({
       success: true,
       message: "Disponibilidad creada",
@@ -740,6 +754,9 @@ export async function crearDisponibilidadController(req, res) {
       }
     });
   } catch (error) {
+    if (error.code === "TEMA_LIBRE_SIN_TEMAS") {
+      return res.status(400).json({ code: error.code, error: error.message });
+    }
     console.error("Error al crear disponibilidad:", error);
     res.status(500).json({ error: "Error interno del servidor" });
   }

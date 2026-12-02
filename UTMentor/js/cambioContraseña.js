@@ -1,20 +1,13 @@
-// Utilidad: obtener query param
-const getParam = (k) => new URL(location.href).searchParams.get(k);
-
-console.log("Script cambioContraseña.js cargado");
-
-// Obtener el correo del usuario desde la URL
-const userEmail = getParam("email");
+const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+const tieneToken = /^[A-Za-z0-9_-]{43}$/.test(token);
 const tokenAlert = document.getElementById("tokenAlert");
 const form = document.getElementById("resetForm");
 const submitBtn = document.getElementById("submitBtn");
 
-if (!userEmail) {
-  tokenAlert.textContent =
-    "Enlace inválido. Falta el correo electrónico del usuario.";
-  form.querySelectorAll("input,button").forEach((el) => {
-    if (el !== tokenAlert) el.disabled = true;
-  });
+if (!tieneToken) {
+  tokenAlert.hidden = false;
+  tokenAlert.style.display = "block";
+  form.hidden = true;
 }
 
 // Reglas de contraseña
@@ -43,7 +36,7 @@ function setState(el, ok) {
 }
 
 function validatePassword(showMsg = true) {
-  const v = pw.value.trim();
+  const v = pw.value;
   const okLen = rules.len(v);
   const okUp = rules.up(v);
   const okLow = rules.low(v);
@@ -56,10 +49,13 @@ function validatePassword(showMsg = true) {
   setState(cNum, okNum);
   setState(cSpec, okSpec);
 
-  const allOk = okLen && okUp && okLow && okNum && okSpec;
+  const tooLong = new TextEncoder().encode(v).length > 72;
+  const allOk = okLen && okUp && okLow && okNum && okSpec && !tooLong;
 
   if (!v && showMsg) {
     pwErr.textContent = "Este campo es obligatorio.";
+  } else if (tooLong && showMsg) {
+    pwErr.textContent = "La contraseña es demasiado larga.";
   } else if (!allOk && showMsg) {
     pwErr.textContent = "La contraseña no cumple los requisitos.";
   } else {
@@ -69,8 +65,8 @@ function validatePassword(showMsg = true) {
 }
 
 function validateConfirm(showMsg = true) {
-  const v1 = pw.value.trim();
-  const v2 = cf.value.trim();
+  const v1 = pw.value;
+  const v2 = cf.value;
   if (!v2 && showMsg) {
     cfErr.textContent = "Este campo es obligatorio.";
     return false;
@@ -104,6 +100,7 @@ const globalErr = document.getElementById("globalErr");
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!tieneToken || submitBtn.disabled) return;
   globalOk.style.display = "none";
   globalErr.style.display = "none";
 
@@ -115,11 +112,10 @@ form.addEventListener("submit", async (e) => {
   submitBtn.textContent = "Actualizando...";
 
   try {
-    // Hook de API real:
     const res = await fetch('/api/auth/reset-password', {
       method:'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:JSON.stringify({ email: userEmail, password: pw.value })
+      body: JSON.stringify({ token, password: pw.value })
     });
 
     const data = await res.json();
@@ -127,12 +123,11 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) {
       globalErr.textContent = data.error || "Error al actualizar la contraseña.";
       globalErr.style.display = "block";
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Actualizar contraseña";
       return;
     }
 
-    // Éxito
+    history.replaceState(null, "", location.pathname);
+    submitBtn.textContent = "Contraseña actualizada";
     globalOk.innerHTML =
       'Tu contraseña ha sido actualizada exitosamente. <a class="link" href="iniciarSesion.html">Inicia sesión ahora</a>.';
     globalOk.style.display = "block";
@@ -143,13 +138,12 @@ form.addEventListener("submit", async (e) => {
     validateConfirm(false);
     
   } catch (error) {
-    console.error(error);
-    globalErr.textContent = "No se pudo enviar el correo. Intenta nuevamente en unos minutos.";
+    globalErr.textContent = "No se pudo actualizar la contraseña. Intenta nuevamente.";
     globalErr.style.display = "block";
   } finally {
     if (submitBtn.textContent === "Actualizando...") {
        submitBtn.disabled = false;
-       submitBtn.textContent = "Actualizar contraseña";
+       submitBtn.textContent = "Restablecer contraseña";
     }
   }
 });

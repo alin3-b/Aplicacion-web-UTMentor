@@ -1,5 +1,6 @@
 // api/controllers/authController.js
 import { mysqlPool } from "../config/db.js";
+import { cambiarPasswordConToken } from "../models/recuperacionMySQL.js";
 import { generarToken } from "../utils/jwt.js";
 import bcrypt from "bcryptjs";
 
@@ -57,52 +58,23 @@ export async function login(req, res) {
     }
 }
 
-/**
- * Restablece la contraseña de un usuario.
- * Recibe email y nueva contraseña, la hashea y actualiza en BD.
- */
 export async function resetPassword(req, res) {
-    const { email, password } = req.body;
+  const { token, password } = req.body;
+  const enlaceInvalido = { error: "El enlace es inválido, caducó o ya se usó. Solicita uno nuevo." };
+  if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    return res.status(400).json(enlaceInvalido);
+  }
+  if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72 ||
+      !/[A-ZÁÉÍÓÚÑ]/.test(password) || !/[a-záéíóúñ]/.test(password) ||
+      !/\d/.test(password) || !/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ\s]/.test(password)) {
+    return res.status(400).json({ error: "Usa al menos 8 caracteres con mayúscula, minúscula, número y símbolo, sin exceder 72 bytes." });
+  }
 
-    if (!email || !password) {
-        return res.status(400).json({ error: "Email y contraseña requeridos" });
-    }
-
-    try {
-        // Verificar si el usuario existe
-        const [rows] = await mysqlPool.query(
-            "SELECT * FROM usuarios WHERE correo = ? LIMIT 1",
-            [email]
-        );
-
-        if (!rows || rows.length === 0) {
-            return res.status(404).json({ error: "Usuario no encontrado" });
-        }
-
-        // Hashear la nueva contraseña
-        const salt = await bcrypt.genSalt(10);
-        const passwordHash = await bcrypt.hash(password, salt);
-
-        console.log(`[RESET] Actualizando password para: ${email}`);
-        console.log(`[RESET] Nuevo hash generado: ${passwordHash.substring(0, 20)}...`);
-
-        // Actualizar en la base de datos
-        const [result] = await mysqlPool.query(
-            "UPDATE usuarios SET password_hash = ? WHERE correo = ?",
-            [passwordHash, email]
-        );
-
-        console.log(`[RESET] Filas afectadas: ${result.affectedRows}`);
-
-        if (result.affectedRows === 0) {
-             console.warn(`[RESET] No se encontró usuario con correo: ${email}`);
-             return res.status(404).json({ error: "Usuario no encontrado para actualizar" });
-        }
-
-        return res.json({ message: "Contraseña actualizada correctamente" });
-
-    } catch (err) {
-        console.error("Error en resetPassword:", err);
-        res.status(500).json({ error: "Error interno del servidor" });
-    }
+  try {
+    if (!await cambiarPasswordConToken(token, password)) return res.status(400).json(enlaceInvalido);
+    return res.json({ message: "Contraseña actualizada correctamente" });
+  } catch (error) {
+    console.error("Falló el restablecimiento de contraseña", { code: error.code });
+    return res.status(500).json({ error: "No se pudo completar el cambio de contraseña." });
+  }
 }

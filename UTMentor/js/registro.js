@@ -1,6 +1,13 @@
 // ../js/registro.js
 document.documentElement.classList.remove("no-js");
 
+const rolesFromLink = new Map([
+    ["asesor", "1"],
+    ["estudiante", "2"],
+    ["ambos", "1,2"]
+]);
+const selectedRole = rolesFromLink.get(new URLSearchParams(window.location.search).get("role")) ?? "";
+
 /* ===========================================================
    UTILIDADES
 =========================================================== */
@@ -96,12 +103,32 @@ function limpiarInputsRegistro() {
     ];
     inputs.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = "";
+        if (el) el.value = id === "roles" ? selectedRole : "";
     });
 
     const policy = document.getElementById("policy");
     if (policy) policy.checked = false;
 }
+
+const policyDialog = document.getElementById("registrationPolicyDialog");
+const policyFrame = document.getElementById("registrationPolicyContent");
+
+document.querySelectorAll("[data-registration-policy]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        if (!policyFrame.hasAttribute("src")) policyFrame.src = link.href;
+        link.focus({ preventScroll: true });
+        policyDialog.showModal();
+    });
+});
+
+policyDialog.querySelector("a").addEventListener("click", (event) => {
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        limpiarInputsRegistro();
+    }
+});
 
 window.addEventListener("load", limpiarInputsRegistro);
 window.addEventListener("pageshow", (event) => {

@@ -11,8 +11,10 @@
   <link rel="preload" href="../css/panelAsesor.css" as="style">
   <link rel="stylesheet" href="../css/panelAsesor.css">
   <link rel="stylesheet" href="../css/panelAsesorado.css">
-  </head>
-  <body>
+    <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/dashboard.css?v=7">
+</head>
+  <body class="dashboard dashboard-advisor">
     <!-- Barra lateral -->
     <aside class="sidebar" aria-label="Navegación lateral">
       <div class="brand">
@@ -20,20 +22,18 @@
       </div>
 
       <nav class="side-nav">
-        <button class="side-link is-active" data-view="sesiones">
+        <button class="side-link is-active" data-view="sesiones" aria-current="true">
           <span>Mis sesiones</span>
         </button>
         <button class="side-link" data-view="publicar">
-          <span>Añadir asesoría</span>
+          <span>Publicar disponibilidad</span>
         </button>
         <button class="side-link" data-view="perfil">
-          <span>Editar perfil</span>
+          <span>Perfil y temas</span>
         </button>
       </nav>
 
       <div class="side-footer">
-        <button class="link-danger" data-action="delete-account">Eliminar
-          perfil</button>
         <button class="link" data-action="logout">Cerrar sesión</button>
       </div>
     </aside>
@@ -41,6 +41,10 @@
     <!-- Contenido -->
     <main class="main">
       <header class="topbar" role="banner">
+        <div class="dashboard-heading">
+          <h1 id="dashboardTitle" tabindex="-1">Mis sesiones</h1>
+          <p id="dashboardDescription">Gestiona tus próximas asesorías y revisa tu historial.</p>
+        </div>
         <div class="user-chip">
           <img id="chipAvatar" src="../imagenes/profilepicture.jpg"
             alt="Foto de perfil" />
@@ -49,21 +53,22 @@
             <small id="chipCareer">...</small>
           </div>
         </div>
-        <button class="btn ghost" data-action="switch-role" title="Cambiar a vista de asesorado">
-          <span>Vista: Asesor</span>
+        <button class="btn secondary" data-action="switch-role" hidden title="Cambiar a vista de asesorado">
+          <span>Cambiar a asesorado</span>
           <span aria-hidden="true">⇄</span>
         </button>
       </header>
 
       <!-- Vista: Mis sesiones -->
-      <section class="view is-visible" id="view-sesiones"
+      <section class="view is-visible" id="view-sesiones" data-description="Gestiona tus próximas asesorías y revisa tu historial."
         aria-labelledby="h-sesiones">
+        <dl class="dashboard-stats" aria-label="Resumen de sesiones">
+          <div><dt>Próximas esta semana</dt><dd data-stat="upcoming">—</dd></div>
+          <div><dt>Sesiones realizadas</dt><dd data-stat="completed">—</dd></div>
+          <div><dt>Calificación promedio</dt><dd data-stat="average">—</dd></div>
+        </dl>
         <div class="section-header">
-          <div class="section-info">
-            <h2 id="h-sesiones" class="h">Mis sesiones</h2>
-            <p class="muted">Gestiona únicamente sesiones dentro de la semana
-              seleccionada.</p>
-          </div>
+          <h2 id="h-sesiones" class="visually-hidden">Mis sesiones</h2>
           <div class="week-controls" aria-label="Selector semanal">
             <button class="btn ghost" id="prevWeek"
               aria-label="Semana anterior">←</button>
@@ -85,11 +90,8 @@
                 <span class="dim" data-slot="date">Lun 10:00–11:00</span>
               </div>
               <div class="session-actions">
-                <button class="btn icon" data-action="toggle">
-                  <span aria-hidden="true">＋</span><span class="sr-only">Ver
-                    detalles</span>
-                </button>
-                <button class="btn danger"
+                <button class="btn secondary" data-action="toggle" aria-expanded="false">Ver detalles</button>
+                <button class="btn danger ghost"
                   data-action="cancel">Cancelar</button>
               </div>
             </div>
@@ -111,35 +113,35 @@
       </section>
 
       <!-- Vista: Publicar disponibilidad -->
-      <section class="view" id="view-publicar" aria-labelledby="h-publicar">
-        <h2 id="h-publicar" class="h">Publicar disponibilidad</h2>
-        <p class="muted">Publica sesiones dentro de la semana seleccionada. Los
-          campos marcados son obligatorios.</p>
+      <section class="view" id="view-publicar" data-description="Define tema, modalidad, fecha y horario." aria-labelledby="h-publicar">
+        <h2 id="h-publicar" class="visually-hidden">Publicar disponibilidad</h2>
+        <p class="muted">Elige cualquier fecha futura y un horario que tengas disponible.</p>
 
-        <form id="publishForm" class="form" novalidate>
+        <form id="publishForm" class="form card" novalidate>
+          <h2 class="form-heading">Nueva disponibilidad</h2>
           <div class="grid">
             <!-- 1. Modalidad -->
             <label class="field">
               <span class="label">Modalidad</span>
-              <select id="modeSel" required>
+              <select id="modeSel" aria-describedby="modeHint" required>
                 <option value="virtual">Virtual</option>
                 <option value="presencial">Presencial</option>
                 <option value="any">Cualquiera</option>
               </select>
-              <small class="hint" id="modeHint" hidden>Si seleccionas “Cualquiera”, el asesorado podrá elegir la modalidad al agendar.</small>
+              <small class="hint" id="modeHint" hidden>Con «Cualquiera», quien reserve este horario podrá elegir entre una sesión virtual o presencial.</small>
             </label>
 
             <!-- 2. Día -->
             <label class="field">
-              <span class="label">Día</span>
-              <select id="daySel" required></select>
+              <span class="label">Fecha</span>
+              <input id="publishDate" type="date" required>
             </label>
 
             <!-- 3. Horario -->
             <label class="field">
               <span class="label">Inicio</span>
               <div class="with-icon">
-                <input id="startTime" type="time" min="06:00" max="22:00" step="1800" required>
+                <input id="startTime" type="time" required>
               </div>
               <small class="hint">Ej.: 10:00 a. m.</small>
             </label>
@@ -147,22 +149,24 @@
             <label class="field">
               <span class="label">Fin</span>
               <div class="with-icon">
-                <input id="endTime" type="time" min="06:00" max="22:00" step="1800" required>
+                <input id="endTime" type="time" required>
               </div>
               <small class="hint">Ej.: 12:00 p. m.</small>
             </label>
 
             <!-- 4. Tema -->
-            <label class="field">
-              <span class="label">Tema</span>
+            <div class="field">
+              <label class="label" for="topicSel">Tema</label>
               <div class="with-inline">
-                <select id="topicSel" required></select>
+                <select id="topicSel" required aria-describedby="topicHelp"></select>
               </div>
-              <input id="topicCustom" class="mt" type="text"
-                placeholder="Escribe el tema" hidden>
-              <small class="hint">Si seleccionas “tema libre”, los asesorados
+              <small class="hint" id="topicHelp">Si seleccionas “tema libre”, los asesorados
                 podrán elegir para esta sesión cualquiera de tus temas.</small>
-            </label>
+              <div id="topicWarning" hidden>
+                <p class="hint" id="topicRequired">Aún no tienes temas guardados. Agrega al menos uno para que quien reserve pueda elegirlo.</p>
+                <a id="goToTopics" href="#topicsForm">Ir a Perfil y temas</a>
+              </div>
+            </div>
 
             <!-- 5. Tipo de sesión -->
             <label class="field">
@@ -193,15 +197,15 @@
 
             <!-- 6. Área (Auto-filled) -->
             <label class="field">
-              <span class="label">Área</span>
-              <input id="areaDisplay" type="text" disabled placeholder="Selecciona un tema">
+              <span class="label">Área del tema</span>
+              <input id="areaDisplay" type="text" readonly aria-describedby="areaHelp">
+              <small id="areaHelp" class="hint">Se asigna según el tema. Para cambiarla, ve a Perfil y temas.</small>
             </label>
 
             <!-- 7. Costo -->
             <label class="field">
               <span class="label">Costo</span>
-              <input id="price" type="number" min="0" step="10" placeholder="0"
-                required>
+              <input id="price" type="number" min="0" step="0.01" placeholder="0">
               <small class="hint">MXN por sesión</small>
             </label>
 
@@ -209,32 +213,52 @@
 
           <div class="form-actions">
             <button class="btn ghost" type="reset"
-              id="cancelPublish">Cancelar</button>
-            <button class="btn" type="submit">Publicar</button>
+              id="cancelPublish">Limpiar formulario</button>
+            <button class="btn" type="submit">Publicar disponibilidad</button>
           </div>
 
-          <div class="publish-result" id="publishResult" hidden></div>
         </form>
+        <aside class="publish-summary" aria-labelledby="publishSummaryTitle">
+          <h2 id="publishSummaryTitle">Resumen semanal</h2>
+          <p id="publishSummaryWeek"></p>
+          <strong id="publishSummaryCount"></strong>
+          <div class="mt">
+            <button id="viewWeeklySessions" class="btn ghost" type="button">Ver mis sesiones</button>
+          </div>
+          <section id="publishResult" class="publish-result" hidden aria-labelledby="publishResultTitle">
+            <h3 id="publishResultTitle">Última disponibilidad publicada</h3>
+            <dl class="dl">
+              <div><dt>Tema</dt><dd data-published="topic"></dd></div>
+              <div><dt>Área</dt><dd data-published="area"></dd></div>
+              <div><dt>Fecha y hora</dt><dd data-published="range"></dd></div>
+              <div><dt>Modalidad</dt><dd data-published="mode"></dd></div>
+              <div><dt>Tipo y cupo</dt><dd data-published="type"></dd></div>
+              <div><dt>Costo</dt><dd data-published="price"></dd></div>
+            </dl>
+            <button id="cancelPublished" class="btn danger ghost" type="button">Cancelar disponibilidad publicada</button>
+          </section>
+        </aside>
       </section>
 
       <!-- Vista: Perfil -->
-      <section class="view" id="view-perfil" aria-labelledby="h-perfil">
-        <h2 id="h-perfil" class="h">Perfil</h2>
+      <section class="view" id="view-perfil" data-description="Actualiza tu información y los temas que impartes." aria-labelledby="h-perfil">
+        <h2 id="h-perfil" class="visually-hidden">Perfil y temas</h2>
 
         <div class="profile">
           <div class="profile-photo">
             <img id="profileAvatar" src="../imagenes/profilepicture.jpg"
               alt="Foto de perfil" style="cursor: pointer" title="Clic para cambiar foto" />
-            <div class="mt" style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+            <div class="photo-actions">
               <label class="btn ghost">
-                Cargar foto
+                Cambiar foto
                 <input id="photoInput" type="file" accept="image/*" hidden>
               </label>
               <button id="deletePhotoBtn" class="btn danger ghost" type="button">Eliminar foto</button>
             </div>
           </div>
 
-          <div class="profile-content">
+          <div class="profile-content card">
+            <h2 class="form-heading">Información del perfil</h2>
             <form id="profileForm" class="form">
               <div class="grid">
                 <label class="field">
@@ -296,8 +320,7 @@
             <!-- Sección de Mis Temas -->
             <div class="topics-section mt">
               <h3 class="h">Mis temas</h3>
-              <p class="muted">Gestiona los temas que puedes enseñar. Estos
-                aparecerán en las opciones de publicación de sesiones.</p>
+              <p class="muted">Escribe cada tema y selecciona su área de conocimiento en el menú junto al nombre. Al guardar, podrás elegirlo al publicar.</p>
 
               <form id="topicsForm" class="form">
                 <div id="topicsList" class="topics"></div>
@@ -308,14 +331,20 @@
                 </div>
               </form>
             </div>
+            <section class="danger-area" aria-labelledby="dangerTitle">
+              <h2 id="dangerTitle">Eliminar cuenta</h2>
+              <p>Esta acción requiere confirmación y no se puede deshacer.</p>
+              <button class="btn danger" type="button" data-action="delete-account">Eliminar cuenta</button>
+            </section>
           </div>
         </div>
 
         <template id="topicRowTpl">
           <div class="topic-row">
             <input type="text" class="topic-input"
-              placeholder="Tema (p. ej. Límites)" required>
-            <select class="topic-area">
+              aria-label="Nombre del tema" placeholder="Tema (p. ej. Límites)" required>
+            <select class="topic-area" aria-label="Área de conocimiento" required>
+              <option value="" selected disabled>Elige un área</option>
               <option value="Biología y Biotecnología">Biología y Biotecnología</option>
               <option value="Ciencias Sociales">Ciencias Sociales</option>
               <option value="Diseño y Artes Gráficas">Diseño y Artes Gráficas</option>
@@ -350,6 +379,6 @@
       </form>
     </dialog>
 
-    <script src="../js/panelAsesor.js" defer></script>
+    <script type="module" src="../js/panelAsesor.js?v=9"></script>
   </body>
 </html>

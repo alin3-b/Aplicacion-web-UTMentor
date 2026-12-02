@@ -12,8 +12,10 @@
   <link rel="preload" href="../css/panelAsesor.css" as="style">
   <link rel="stylesheet" href="../css/panelAsesor.css">
   <link rel="stylesheet" href="../css/panelAsesorado.css">
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/dashboard.css?v=6">
 </head>
-<body>
+<body class="dashboard dashboard-student">
   <!-- Lateral -->
   <aside class="sidebar" aria-label="Navegación lateral">
     <div class="brand">
@@ -21,11 +23,11 @@
     </div>
 
     <nav class="side-nav">
-      <button class="side-link is-active" data-view="sesiones">
+      <button class="side-link is-active" data-view="sesiones" aria-current="true">
         <span>Mis sesiones</span>
       </button>
       <button class="side-link" data-view="explorar">
-        <span>Explorar</span>
+        <span>Explorar asesores</span>
       </button>
       <button class="side-link" data-view="calificar">
         <span>Calificar asesores</span>
@@ -34,12 +36,11 @@
         <span>Asesores favoritos</span>
       </button>
       <button class="side-link" data-view="perfil">
-        <span>Editar perfil</span>
+        <span>Perfil</span>
       </button>
     </nav>
 
     <div class="side-footer">
-      <button class="link-danger" data-action="delete-account">Eliminar perfil</button>
       <button class="link" data-action="logout">Cerrar sesión</button>
     </div>
   </aside>
@@ -47,6 +48,10 @@
   <!-- Contenido -->
   <main class="main">
     <header class="topbar" role="banner">
+      <div class="dashboard-heading">
+        <h1 id="dashboardTitle">Mis sesiones</h1>
+        <p id="dashboardDescription">Consulta y administra tus próximas asesorías.</p>
+      </div>
       <div class="user-chip">
         <img id="chipAvatar" src="../imagenes/profilepicture.jpg" alt="Foto de perfil" />
         <div>
@@ -55,19 +60,21 @@
         </div>
       </div>
 
-      <button class="btn ghost" id="btnSwitchRole" title="Cambiar a vista de asesor">
-        <span>Vista: Asesorado</span>
+      <button class="btn secondary" id="btnSwitchRole" hidden title="Cambiar a vista de asesor">
+        <span>Cambiar a asesor</span>
         <span aria-hidden="true">⇄</span>
       </button>
     </header>
 
     <!-- Vista: Mis sesiones -->
-    <section class="view is-visible" id="view-sesiones" aria-labelledby="h-sesiones">
+    <section class="view is-visible" id="view-sesiones" data-description="Consulta y administra tus próximas asesorías." aria-labelledby="h-sesiones">
+      <dl class="dashboard-stats" aria-label="Resumen de sesiones">
+        <div><dt>Sesiones próximas</dt><dd data-stat="upcoming">—</dd></div>
+        <div><dt>Sesiones realizadas</dt><dd data-stat="completed">—</dd></div>
+        <div><dt>Pendientes por calificar</dt><dd data-stat="pending">—</dd></div>
+      </dl>
       <div class="section-header">
-        <div class="section-info">
-          <h2 id="h-sesiones" class="h">Mis sesiones</h2>
-          <p class="muted">Aquí ves y gestionas las sesiones de <strong>la semana seleccionada</strong>.</p>
-        </div>
+        <h2 id="h-sesiones" class="visually-hidden">Mis sesiones</h2>
         
         <div class="week-controls" aria-label="Selector semanal">
             <button class="btn ghost" id="prevWeek" aria-label="Semana anterior">←</button>
@@ -88,10 +95,8 @@
               <span class="dim" data-slot="date">Mar 12:00–13:00</span>
             </div>
             <div class="session-actions">
-              <button class="btn icon" data-action="toggle">
-                <span aria-hidden="true">＋</span><span class="sr-only">Ver detalles</span>
-              </button>
-              <button class="btn danger" data-action="cancel">Cancelar</button>
+              <button class="btn secondary" data-action="toggle" aria-expanded="false">Ver detalles</button>
+              <button class="btn danger ghost" data-action="cancel">Cancelar</button>
             </div>
           </div>
           <div class="session-detail" hidden>
@@ -109,7 +114,7 @@
     </section>
 
     <!-- Vista: Explorar -->
-    <section class="view" id="view-explorar" aria-labelledby="h-explorar" hidden>
+    <section class="view" id="view-explorar" data-description="Filtra por carrera, tema y disponibilidad." aria-labelledby="h-explorar" hidden>
       <h2 id="h-explorar" class="h visually-hidden">Explorar asesores</h2>
       
       <section class="explorar-layout">
@@ -278,9 +283,18 @@
     </section>
 
     <!-- Vista: Calificar Asesores -->
-    <section class="view" id="view-calificar" aria-labelledby="h-calificar" hidden>
-      <h2 id="h-calificar" class="h">Calificar asesores</h2>
-      <p class="muted">Asesores con los que has tenido sesiones recientemente y están pendientes de calificación.</p>
+    <section class="view" id="view-calificar" data-description="Comparte tu experiencia después de cada sesión." aria-labelledby="h-calificar" hidden>
+      <div class="dashboard-notice card">
+        <span class="dashboard-notice__icon" aria-hidden="true">★</span>
+        <div>
+          <h2 id="h-calificar">Tu opinión fortalece a la comunidad</h2>
+          <p>Selecciona una sesión terminada para asignar estrellas.</p>
+        </div>
+      </div>
+      <div class="section-header">
+        <h2 class="form-heading">Sesiones pendientes</h2>
+        <span id="ratingCount" aria-live="polite"></span>
+      </div>
       <ul class="cards" id="ratingList">
         <!-- Se llenará dinámicamente -->
       </ul>
@@ -303,8 +317,11 @@
     </section>
 
     <!-- Vista: Asesores Favoritos -->
-    <section class="view" id="view-favoritos" aria-labelledby="h-favoritos" hidden>
-      <h2 id="h-favoritos" class="h">Asesores favoritos</h2>
+    <section class="view" id="view-favoritos" data-description="Vuelve a consultar los perfiles que guardaste." aria-labelledby="h-favoritos" hidden>
+      <div class="section-header">
+        <h2 id="h-favoritos" class="form-heading">Asesores guardados</h2>
+        <span id="favoriteCount" aria-live="polite"></span>
+      </div>
       <ul class="cards" id="favoritesList">
         <!-- Se llenará dinámicamente -->
       </ul>
@@ -319,8 +336,8 @@
             </div>
             <div class="fav-actions">
                 <button class="btn ghost" data-action="view-profile">Ver perfil</button>
-                <button class="btn danger ghost" data-action="remove-fav" title="Eliminar de favoritos">
-                    Eliminar
+                <button class="btn danger ghost" data-action="remove-fav">
+                    Quitar de favoritos
                 </button>
             </div>
         </li>
@@ -328,15 +345,15 @@
     </section>
 
     <!-- Vista: Perfil -->
-    <section class="view" id="view-perfil" aria-labelledby="h-perfil">
-      <h2 id="h-perfil" class="h">Perfil</h2>
+    <section class="view" id="view-perfil" data-description="Actualiza tus datos personales y preferencias." aria-labelledby="h-perfil">
+      <h2 id="h-perfil" class="visually-hidden">Perfil</h2>
 
       <div class="profile">
         <div class="profile-photo">
           <img id="profileAvatar" src="../imagenes/profilepicture.jpg" alt="Foto de perfil" />
-          <div class="mt" style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+          <div class="photo-actions">
             <label class="btn ghost">
-                Cargar foto
+                Cambiar foto
                 <input id="photoInput" type="file" accept="image/*" hidden>
             </label>
             <button class="btn danger ghost" id="btnDeletePhoto" title="Eliminar foto">
@@ -345,7 +362,8 @@
           </div>
         </div>
 
-        <div class="profile-content">
+        <div class="profile-content card">
+          <h2 class="form-heading">Información personal</h2>
             <form id="profileForm" class="form" novalidate>
             <div class="grid">
 
@@ -408,6 +426,11 @@
                 <button class="btn" type="submit">Guardar cambios</button>
             </div>
             </form>
+          <section class="danger-area" aria-labelledby="dangerTitle">
+            <h2 id="dangerTitle">Eliminar cuenta</h2>
+            <p>Esta acción requiere confirmación y no se puede deshacer.</p>
+            <button class="btn danger" type="button" data-action="delete-account">Eliminar cuenta</button>
+          </section>
         </div>
       </div>
     </section>
@@ -426,17 +449,17 @@
   </dialog>
 
   <!-- Modal de Calificación -->
-  <dialog class="modal" id="ratingDlg">
+  <dialog class="modal" id="ratingDlg" aria-labelledby="ratingTitle">
     <form method="dialog" class="modal-form">
-      <h3 class="h">Calificar sesión</h3>
+      <h2 id="ratingTitle">Calificar sesión</h2>
       <p>¿Qué tal estuvo la sesión con <strong id="ratingTutorName">Asesor</strong>?</p>
       
-      <div class="star-rating">
-        <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="Excelente">★</label>
-        <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="Muy bueno">★</label>
-        <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="Bueno">★</label>
-        <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="Regular">★</label>
-        <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="Malo">★</label>
+      <div class="star-rating" role="group" aria-label="Calificación en estrellas">
+        <input type="radio" id="star5" name="rating" value="5" aria-label="5 de 5 estrellas" /><label for="star5" title="Excelente">★</label>
+        <input type="radio" id="star4" name="rating" value="4" aria-label="4 de 5 estrellas" /><label for="star4" title="Muy bueno">★</label>
+        <input type="radio" id="star3" name="rating" value="3" aria-label="3 de 5 estrellas" /><label for="star3" title="Bueno">★</label>
+        <input type="radio" id="star2" name="rating" value="2" aria-label="2 de 5 estrellas" /><label for="star2" title="Regular">★</label>
+        <input type="radio" id="star1" name="rating" value="1" aria-label="1 de 5 estrellas" /><label for="star1" title="Malo">★</label>
       </div>
 
       <p class="hint" style="color: var(--danger); margin-bottom: 1.5rem;">
@@ -451,6 +474,6 @@
   </dialog>
 
   <script src="../js/config.js"></script>
-  <script type="module" src="../js/panelAsesorado.js" defer></script>
+  <script type="module" src="../js/panelAsesorado.js?v=2" defer></script>
 </body>
 </html>

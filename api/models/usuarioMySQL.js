@@ -515,6 +515,7 @@ export async function updateAsesorProfile(id_asesor, data) {
 
     // Actualizar temas si se proporcionan
     if (temas && Array.isArray(temas)) {
+      await conn.query("SELECT id_asesor FROM perfiles_asesores WHERE id_asesor = ? FOR UPDATE", [id_asesor]);
       // 1. Eliminar relaciones existentes
       await conn.query("DELETE FROM asesores_temas WHERE fk_asesor = ?", [id_asesor]);
 
@@ -588,13 +589,40 @@ export async function createDisponibilidad(data) {
     es_disponible
   } = data;
 
-  const [result] = await mysqlPool.query(
-    `INSERT INTO disponibilidades 
-    (fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible || 1]
-  );
-  return result.insertId;
+  const conn = await mysqlPool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query("SELECT id_asesor FROM perfiles_asesores WHERE id_asesor = ? FOR UPDATE", [fk_asesor]);
+    if (fk_tema === null) {
+      const [[tema]] = await conn.query("SELECT 1 FROM asesores_temas WHERE fk_asesor = ? LIMIT 1", [fk_asesor]);
+      if (!tema) {
+        throw Object.assign(new Error("Agrega al menos un tema en Perfil y temas para publicar con Tema libre."), {
+          code: "TEMA_LIBRE_SIN_TEMAS",
+        });
+      }
+    }
+    const [overlaps] = await conn.query(
+      "SELECT 1 FROM disponibilidades WHERE fk_asesor = ? AND fecha_inicio < ? AND fecha_fin > ? LIMIT 1",
+      [fk_asesor, fecha_fin, fecha_inicio]
+    );
+    if (overlaps.length) {
+      await conn.rollback();
+      return null;
+    }
+    const [result] = await conn.query(
+      `INSERT INTO disponibilidades
+      (fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [fk_asesor, fecha_inicio, fecha_fin, modalidad, tipo_sesion, fk_tema, precio, capacidad, es_disponible || 1]
+    );
+    await conn.commit();
+    return result.insertId;
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
 }
 
 export async function getDisponibilidades(id_asesor, filtros = {}) {

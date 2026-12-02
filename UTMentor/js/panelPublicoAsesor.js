@@ -92,54 +92,45 @@ async function fetchAsesorias(id) {
 // GENERAR DESCRIPCIÓN CON IA (si no existe)
 // =========================
 async function generarYMostrarDescripcion(data) {
-  const descEl = document.getElementById("profileDescription");
-
-  // Si ya tiene descripción → mostrarla y salir
-  if (data.descripcion && data.descripcion.trim() !== "") {
-    descEl.textContent = data.descripcion.trim();
-    descEl.classList.remove("muted");
+  const description = document.getElementById("profileDescription");
+  if (data.descripcion?.trim()) {
+    description.textContent = data.descripcion.trim();
     return;
   }
 
-  // Si no tiene → generar con IA
-  descEl.textContent = "Generando una descripción increíble para ti...";
-  descEl.classList.remove("muted");
-  descEl.style.fontStyle = "italic";
-  descEl.style.color = "#6366f1";
+  const topics = temasDelPerfil.map((item) => item.nombre_tema).filter(Boolean);
+  const career = data.nombre_carrera;
+  const fallback = [
+    career && "Estudia " + career + (data.semestre ? " y cursa el " + data.semestre + ".º semestre." : "."),
+    topics.length && "Imparte asesorías en " + new Intl.ListFormat("es-MX").format(topics) + ".",
+  ].filter(Boolean).join(" ");
 
+  description.textContent = fallback;
+  description.hidden = !fallback;
   try {
-    const temasTexto = temasDelPerfil.map(t => t.nombre_tema);
-
-    const response = await fetch(`${API_BASE_URL}/api/ia/generarDescripcionAsesor`, {
+    const response = await fetch(API_BASE_URL + "/api/ia/generarDescripcionAsesor", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         nombre: data.nombre_completo?.trim() || "Asesor",
-        carrera: data.nombre_carrera || "Ingeniería",
-        semestre: data.semestre || null,
-        temas: temasTexto,
-        area: temasDelPerfil[0]?.nombre_area || "Ciencias e Ingeniería",
-        rating: Number(data.puntuacion_promedio) || 4.9,
-        totalClases: data.numero_sesiones || 50
-      })
+        carrera: career,
+        semestre: data.semestre,
+        temas: topics,
+        area: temasDelPerfil[0]?.nombre_area,
+        rating: Number(data.puntuacion_promedio) || 0,
+        totalClases: Number(data.numero_sesiones) || 0,
+      }),
     });
-
-    if (!response.ok) throw new Error(`Error ${response.status}`);
+    if (!response.ok) return;
 
     const result = await response.json();
-    const descripcionGenerada = result.descripcion?.trim();
-
-    if (descripcionGenerada) {
-      descEl.textContent = descripcionGenerada;
-      descEl.style.fontStyle = "normal";
-      descEl.style.color = "#333";
-    } else {
-      descEl.textContent = "Este asesor aún no ha agregado una descripción personal.";
+    if (typeof result.descripcion === "string" && result.descripcion.trim()) {
+      description.textContent = result.descripcion.trim();
+      description.hidden = false;
+      description.classList.add("is-generated");
     }
-  } catch (err) {
-    console.error("Error generando descripción:", err);
-    descEl.textContent = "No pudimos generar la descripción en este momento.";
-    descEl.style.color = "#e11d48";
+  } catch (error) {
+    console.warn("La descripción automática no está disponible:", error.name);
   }
 }
 
@@ -658,7 +649,7 @@ btnFavorito.addEventListener('click', async () => {
     alert('Asesor agregado a tus favoritos ✅');
     // Opcional: cambiar el estilo del botón para indicar “guardado”
     btnFavorito.classList.add('saved');
-    btnFavorito.textContent = 'Guardado';
+    btnFavorito.textContent = 'Asesor guardado';
   } catch (err) {
     console.error('Error guardando favorito:', err);
     alert('No se pudo guardar el asesor. Intenta más tarde.');

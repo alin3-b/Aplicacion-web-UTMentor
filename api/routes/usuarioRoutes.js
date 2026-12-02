@@ -31,6 +31,13 @@ import upload from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
+function requiereAsesorTitular(req, res, next) {
+  if (String(req.usuario.id_usuario) !== req.params.id || !req.usuario.roles?.includes(1)) {
+    return res.status(403).json({ error: "Solo puedes modificar tu propia disponibilidad como asesor." });
+  }
+  next();
+}
+
 // === LISTAR USUARIOS ===
 router.get("/", listarUsuarios);
 
@@ -59,7 +66,7 @@ router.put("/asesores/:id", actualizarAsesor);
 router.post("/asesores/:id/foto", upload.single('foto'), subirFotoPerfil);
 
 // === CREAR DISPONIBILIDAD ===
-router.post("/asesores/:id/disponibilidades", crearDisponibilidadController);
+router.post("/asesores/:id/disponibilidades", authMiddleware, requiereAsesorTitular, crearDisponibilidadController);
 
 // === LISTAR DISPONIBILIDADES ===
 router.get("/asesores/:id/disponibilidades", listarDisponibilidadesController);
@@ -68,7 +75,7 @@ router.get("/asesores/:id/disponibilidades", listarDisponibilidadesController);
 router.get("/asesores/:id/disponibilidades/:id_disponibilidad/estudiantes", obtenerEstudiantesInscritosController);
 
 // === ELIMINAR DISPONIBILIDAD ===
-router.delete("/asesores/:id/disponibilidades/:id_disponibilidad", eliminarDisponibilidadController);
+router.delete("/asesores/:id/disponibilidades/:id_disponibilidad", authMiddleware, requiereAsesorTitular, eliminarDisponibilidadController);
 
 router.get("/temas/populares", listarTemasPopulares);
 

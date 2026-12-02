@@ -23,16 +23,12 @@ async function enviarCorreo(config) {
       host: config.host,
       port: config.port,
       secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.password,
-      },
+      auth: config.user ? { user: config.user, pass: config.password } : undefined,
+      requireTLS: Boolean(config.user && !config.secure),
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 10000,
     });
-    // Verificar la conexión
-
-    await transporter.verify();
-    console.log("Conexión SMTP establecida correctamente");
-
     // Configurar el mensaje
     const mailOptions = {
       from: config.from,
@@ -46,38 +42,19 @@ async function enviarCorreo(config) {
     // Enviar el correo
     const info = await transporter.sendMail(mailOptions);
 
-    console.log("Correo enviado exitosamente");
-    console.log("ID del mensaje:", info.messageId);
-
-    return {
-      success: true,
-      messageId: info.messageId,
-      response: info.response,
-    };
+    return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error("Error al enviar el correo:", error.message);
-    return {
-      success: false,
-      error: error.message,
-    };
+    console.error("Falló el envío de correo de recuperación", { code: error.code });
+    return { success: false };
   }
 }
 
-/**
- * Envía un correo de recuperación de contraseña
- * @param {string} emailDestino - Correo del usuario que recupera la contraseña
- * @param {string} frontendUrl - URL base del frontend (opcional, por defecto: http://localhost:8180)
- * @returns {Promise<Object>} Resultado del envío
- */
-async function enviarCorreoRecuperacion(
-  emailDestino,
-  frontendUrl = "http://localhost:8180"
-) {
-  // Construir la URL de recuperación con el email como query param
-  const urlRecuperacion = `${frontendUrl}/cambio-contrasena?email=${encodeURIComponent(
-    emailDestino
-  )}`;
+export function correoRecuperacionConfigurado() {
+  const { SMTP_HOST, SMTP_FROM, SMTP_USER, SMTP_PASSWORD } = process.env;
+  return Boolean(SMTP_HOST && (SMTP_FROM || SMTP_USER) && Boolean(SMTP_USER) === Boolean(SMTP_PASSWORD));
+}
 
+export async function enviarCorreoRecuperacion(emailDestino, urlRecuperacion) {
   // Crear el contenido del correo en texto plano
   const textoPlano = `
 Hola,
@@ -86,6 +63,8 @@ Has solicitado recuperar tu contraseña.
 
 Para cambiar tu contraseña, haz clic en el siguiente enlace:
 ${urlRecuperacion}
+
+El enlace caduca en 30 minutos y solo se puede usar una vez.
 
 Si no solicitaste este cambio, ignora este correo.
 
@@ -119,6 +98,8 @@ El equipo de soporte
                             <p style="margin: 0 0 15px 0; font-size: 16px;">Has solicitado recuperar tu contraseña.</p>
                             <p style="margin: 0 0 25px 0; font-size: 16px;">Para cambiar tu contraseña, haz clic en el siguiente botón:</p>
                             
+                            <p>El enlace caduca en 30 minutos y solo se puede usar una vez.</p>
+
                             <!-- Button -->
                             <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
                                 <tr>
@@ -152,45 +133,17 @@ El equipo de soporte
 </html>
   `.trim();
 
-  // Configuración del correo
-  const resultado = await enviarCorreo({
-    // Configuración del servidor SMTP (usa tus credenciales)
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    user: "aagl001003@gs.utm.mx",
-    password: "odbduoikgmymevae",
-
-    // Configuración del mensaje
-    from: '"Soporte - Sistema" <aagl001003@gs.utm.mx>',
+  const port = Number(process.env.SMTP_PORT || 465);
+  return enviarCorreo({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
+    user: process.env.SMTP_USER,
+    password: process.env.SMTP_PASSWORD,
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
     to: emailDestino,
-    subject: "Recuperación de Contraseña",
+    subject: "Recuperación de contraseña",
     text: textoPlano,
     html: htmlContenido,
   });
-
-  return resultado;
 }
-
-// Ejemplo de uso de recuperación de contraseña
-async function ejemploRecuperacion() {
-  const emailUsuario = "lauraj.alvarezguevara@gmail.com";
-  const urlFrontend = "http://localhost:3000"; // Cambia esto por la URL de tu frontend
-
-  console.log(`Enviando correo de recuperación a: ${emailUsuario}`);
-
-  const resultado = await enviarCorreoRecuperacion(emailUsuario, urlFrontend);
-
-  if (resultado.success) {
-    console.log("✓ Correo de recuperación enviado exitosamente");
-    console.log("ID del mensaje:", resultado.messageId);
-  } else {
-    console.log("✗ Error al enviar correo:", resultado.error);
-  }
-}
-
-// Exportar las funciones
-export { enviarCorreo, enviarCorreoRecuperacion };
-
-// Ejecutar el ejemplo de recuperación solo si se ejecuta directamente
-// ejemploRecuperacion();

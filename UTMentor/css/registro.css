@@ -558,3 +558,39 @@ select option {
 .campo-error {
   border: 1px solid red !important;
 }
+
+#registrationPolicyDialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-page);
+}
+
+#registrationPolicyDialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+html:has(#registrationPolicyDialog[open]) { overflow: hidden; }
+
+.registration-policy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-ui);
+  background: var(--surface-card);
+}
+
+#registrationPolicyContent {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

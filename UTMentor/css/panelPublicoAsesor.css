@@ -438,52 +438,32 @@ body{
 .profile__topics ul::-webkit-scrollbar-track {
   background: transparent;
 }
+.public-profile {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-profile .page { flex: 1 0 auto; width: 100%; }
+.public-profile .site-footer__inner { align-items: center; }
+.public-profile .site-footer__copy { margin: 0; }
+
 .favorite-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--brand);
-  text-decoration: none;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 10px 20px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
 }
 
-.favorite-link img {
-  width: 20px;
-  height: 20px;
+.public-profile .favorite-link:hover,
+.public-profile .favorite-link.saved {
+  background: var(--surface-accent);
+  color: var(--accent-text);
 }
 
-/* Subrayado animado al pasar el mouse */
-.favorite-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 2px;
-  background: var(--brand);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease;
-}
-
-.favorite-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Cambio de color al hover */
-.favorite-link:hover {
-  color: var(--brand-2);
-}
-/* ==============================================================
-   "Guardar a mis profesores" → salta a nueva línea en móviles
-   (mantiene el estilo original, solo cambia el layout)
-   ============================================================== */
-   @media (max-width: 780px) {
+@media (max-width: 780px) {
     .profile__header {
       flex-wrap: wrap;                    /* permite que los hijos salten de línea */
       gap: 1rem 1.5rem;                   /* espacio vertical y horizontal */
@@ -505,33 +485,14 @@ body{
   }
 
 #profileDescription {
-  margin: 1.6rem 0 0;
-  padding: 1.1rem 0 0 1.8rem;      /* padding izquierdo para la comilla */
-  font-size: 0.98rem;
-  line-height: 1.75;
-  color: var(--text);
-  font-weight: 500;
-  font-style: italic;
-  position: relative;
-  border-top: 1px solid var(--border-soft);  /* ← línea superior añadida */
-}
-
-#profileDescription::before {
-  content: "“";
-  position: absolute;
-  left: 0;
-  top: -0.2rem;
-  font-size: 4rem;
-  color: var(--brand);
-  opacity: 0.2;
-  font-family: Georgia, serif;
-}
-
-#profileDescription::after {
-  content: "— Generado con IA";
-  display: block;
-  margin-top: 0.6rem;
-  font-size: 0.78rem;
+  margin: .9rem 0 0;
   color: var(--muted);
-  font-style: normal;
+  max-width: 65ch;
+}
+
+#profileDescription.is-generated::after {
+  content: "Generado con IA";
+  display: block;
+  margin-top: 6px;
+  font: var(--type-caption);
 }

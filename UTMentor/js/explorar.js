@@ -61,32 +61,6 @@ function validarHora(str = "") {
 document.documentElement.classList.remove('no-js');
 
 // =====================
-// MENÚ MÓVIL
-// =====================
-(function () {
-  const burger = document.querySelector('.burger');
-  const panel = document.getElementById('mobile-panel');
-  const label = burger ? burger.querySelector('.burger-label') : null;
-  if (!burger || !panel) return;
-
-  function setOpen(open) {
-    panel.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-    burger.setAttribute('title', open ? 'Cerrar menú' : 'Abrir menú');
-    if (label) label.textContent = open ? 'Cerrar' : 'Menú';
-  }
-
-  burger.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
-  panel.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
-  document.addEventListener('click', e => {
-    if (window.innerWidth > 860) return;
-    if (!panel.contains(e.target) && !burger.contains(e.target)) setOpen(false);
-  });
-})();
-
-// =====================
 // FILTROS ROBUSTOS
 // =====================
 (function () {

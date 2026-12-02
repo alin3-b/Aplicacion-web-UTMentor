@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
+  if (window.frameElement?.id === "registrationPolicyContent") {
+    document.querySelector(".nav-wrap").hidden = true;
+    document.body.classList.add("legal-in-registration");
+  }
   const cards = document.querySelectorAll(".card");
   const contenido = document.getElementById("contenido");
 

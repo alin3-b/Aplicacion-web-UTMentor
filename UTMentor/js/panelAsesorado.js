@@ -1,3 +1,5 @@
+import { showDashboardView } from "./dashboard.js";
+
 /* ===== Utilities (mismas del panel del asesor) ===== */
 import { obtenerAsesores } from "./services/asesorService.js";
 
@@ -90,10 +92,7 @@ const state = {
     avatar: usuario.ruta_foto || "../imagenes/profilepicture.jpg"
   },
   sessions: [], // se llena según semana
-  ratings: [
-    { id: 1, tutor: "Mario Ortega", topic: "Derivadas parciales", date: "10 Oct", avatar: "../imagenes/adviser1.jpg" },
-    { id: 2, tutor: "Ana Ruiz", topic: "Física I", date: "08 Oct", avatar: "../imagenes/adviser3.jpg" }
-  ],
+  ratings: [],
   favorites: [] // Se llenará desde el backend
 };
 
@@ -139,6 +138,7 @@ async function fetchSessions() {
     const now = new Date();
     const upcoming = [];
     const pendingRating = [];
+    let completed = 0;
 
     data.forEach(item => {
       if (item.estado === 'cancelada') return;
@@ -168,7 +168,10 @@ async function fetchSessions() {
       // Si ya pasó Y no tiene calificación -> Calificar Asesores
       if (endDate > now) {
         upcoming.push(session);
-      } else if (!item.id_calificacion) {
+      } else {
+        completed++;
+      }
+      if (endDate <= now && !item.id_calificacion) {
         // Asesoría pasada sin calificar
         // Adaptamos estructura para ratings
         pendingRating.push({
@@ -184,6 +187,7 @@ async function fetchSessions() {
 
     state.sessions = upcoming;
     state.ratings = pendingRating;
+    document.querySelector('[data-stat="completed"]').textContent = completed;
 
     renderSessions();
     renderRatings(); // Actualizamos también la lista de calificaciones
@@ -202,25 +206,10 @@ window.addEventListener("DOMContentLoaded", ()=>{
   renderWeek();
   fetchSessions(); // Cargar sesiones reales
 
-  // Si venimos de "Volver a Explorar" o "Favoritos", activar esa vista
-  const hash = window.location.hash;
-  if (hash === "#explorar" || hash === "#favoritos") {
-    const viewId = hash.replace("#", "");
-    const btn = $(`.side-link[data-view="${viewId}"]`);
-    if (btn) {
-      // Pequeño delay para asegurar que todo cargó
-      setTimeout(() => btn.click(), 100);
-    }
-  }
-
   // Navegación por vistas
   $$(".side-link[data-view]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
-      $$(".side-link").forEach(b=>b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      const id = btn.dataset.view;
-      $$(".view").forEach(v=>v.classList.remove("is-visible"));
-      $(`#view-${id}`).classList.add("is-visible");
+      const id = showDashboardView(btn);
       
       if (id === "sesiones") fetchSessions(); // Recargar al volver a la vista
       if (id === "calificar") renderRatings();
@@ -228,6 +217,10 @@ window.addEventListener("DOMContentLoaded", ()=>{
       if (id === "perfil")   loadProfile();
     });
   });
+
+  if (location.hash === "#explorar" || location.hash === "#favoritos") {
+    document.querySelector('.side-link[data-view="' + location.hash.slice(1) + '"]').click();
+  }
 
   // Cambio de rol
   const btnSwitch = $("#btnSwitchRole");
@@ -317,6 +310,7 @@ function renderSessions(){
   const ul = $("#sessionsList");
   ul.innerHTML = "";
   const weekSessions = state.sessions.filter(s=>withinWeek(s.date));
+  document.querySelector('[data-stat="upcoming"]').textContent = state.sessions.length;
 
   if (!weekSessions.length){
     ul.innerHTML = `
@@ -341,9 +335,11 @@ function renderSessions(){
     li.querySelector('[data-slot="tutor"]').textContent  = s.tutor;
     li.querySelector('[data-slot="date"]').textContent   = formatRange(s.date.start, s.date.end);
 
-    li.querySelector('[data-action="toggle"]').addEventListener("click", ()=>{
-      const detail = li.querySelector(".session-detail");
-      detail.toggleAttribute("hidden");
+    const toggle = li.querySelector('[data-action="toggle"]');
+    toggle.addEventListener("click", () => {
+      const collapsed = li.querySelector(".session-detail").toggleAttribute("hidden");
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+      toggle.textContent = collapsed ? "Ver detalles" : "Ocultar detalles";
     });
 
     li.querySelector('[data-action="cancel"]').addEventListener("click", async ()=>{
@@ -377,6 +373,9 @@ function renderSessions(){
 /* ===== Calificaciones ===== */
 function renderRatings() {
     const ul = $("#ratingList");
+    const pendingText = String(state.ratings.length);
+    document.getElementById("ratingCount").textContent = pendingText;
+    document.querySelector('[data-stat="pending"]').textContent = pendingText;
     ul.innerHTML = "";
     if (!state.ratings.length) {
       ul.innerHTML = '<p class="muted">No tienes calificaciones pendientes.</p>';
@@ -479,9 +478,10 @@ async function fetchFavorites() {
 
 function renderFavorites() {
     const ul = $("#favoritesList");
+    document.getElementById("favoriteCount").textContent = state.favorites.length;
     ul.innerHTML = "";
     if (!state.favorites.length) {
-      ul.innerHTML = '<p class="muted">No tienes asesores favoritos.</p>';
+      ul.innerHTML = '<li class="card">No tienes asesores favoritos.</li>';
       return;
     }
     const tpl = $("#favoriteCardTpl");
